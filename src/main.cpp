@@ -10,26 +10,32 @@ const byte NUM_LEDS = 20;
 
 // Projectiles
 struct projectile {
-  int id;
   int position;
   CRGB color;
 };
 
-projectile projectiles[2] = {{1, 20, CRGB::Red}, {2, 20, CRGB::Red}};
+projectile projectiles[2] = {{20, CRGB::Red}, {20, CRGB::Red}};
 
 CRGB leds[NUM_LEDS];
 
 void test();
 void updateProjectiles();
+void updateLeds();
 
-TickTwo projectileTicker(updateProjectiles, 1, 100, MILLIS);
+TickTwo projectileTicker(updateProjectiles, 200, 0, MILLIS);
+TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
 
 void setup() {
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
   projectileTicker.start();
+  ledTicker.start();
 }
 
-void loop() { projectileTicker.update(); }
+void loop() {
+  // test();
+  projectileTicker.update();
+  ledTicker.update();
+}
 
 void test() {
   for (int i = 0; i < NUM_LEDS; i++) {
@@ -37,11 +43,23 @@ void test() {
     if (i > 0)
       leds[i - 1] = CRGB::Black;
     FastLED.show();
-    delay(50);
+    delay(500);
   }
   leds[NUM_LEDS - 1] = CRGB::Black;
   FastLED.show();
   delay(50);
 }
 
-void updateProjectiles(){};
+void updateProjectiles() {
+  projectiles[0].position--;
+  if (projectiles[0].position < 0)
+    projectiles[0].position = NUM_LEDS - 1;
+  projectiles[0].color = CRGB::Red;
+};
+
+void updateLeds() {
+  for (int i = 0; i < NUM_LEDS; i++)
+    leds[i] = CRGB::Black;
+  leds[projectiles[0].position] = projectiles[0].color;
+  FastLED.show();
+};
