@@ -73,8 +73,6 @@ void updateBullet() {
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].position < NUM_LEDS)
       bullets[i].position++;
-    // else
-    //   bullets[i].position = NUM_LEDS;
   }
 };
 
@@ -87,9 +85,20 @@ void updateLeds() {
   }
 
   for (int i = 0; i < NUM_BULLETS; i++) {
+    if (leds[bullets[i].position] == CRGB::Red) {
+      for (int j = 0; j < NUM_TARGETS; j++) {
+        if (targets[j].position == bullets[i].position)
+          targets[j].position = -1;
+      }
+      // bullets[i].color = CRGB::Black;
+      bullets[i].position = NUM_LEDS;
+      if (bullets[i].position >= 0 && bullets[i].position < NUM_LEDS)
+        leds[bullets[i].position] = CRGB::Black;
+    }
     if (bullets[i].position >= 0 && bullets[i].position < NUM_LEDS)
       leds[bullets[i].position] = bullets[i].color;
   }
+
   leds[0] = CRGB::Blue;
   FastLED.show();
 };
