@@ -2,138 +2,161 @@
 #include <FastLED.h>
 #include <TickTwo.h>
 
-// Define variables
-// LED
-const byte DATA_PIN = 2;
-const byte BUTTON_PIN = 3;
-const byte NUM_LEDS = 20;
-#define COLOR_ORDER GRB
+// --- HARDWARE CONFIGURATION ---
+const byte DATA_PIN = 2; // Pin connected to the WS2812B Data Input
+const byte BUTTON_PIN =
+    3; // Pin connected to the button (Interrupt 0 on Pro Micro)
+const byte NUM_LEDS = 20; // Total length of your LED strip
+#define COLOR_ORDER GRB   // Standard color sequence for most WS2812B strips
 
-// LED objects
+// --- DATA STRUCTURES ---
 struct object {
   int position;
   CRGB color;
-  bool active;
+  bool active; // Used to track if the object should be processed/drawn
 };
 
-// Projectiles
+// --- GAME OBJECTS ---
 const byte NUM_TARGETS = 4;
 const byte NUM_BULLETS = 3;
-volatile bool fire;
+volatile bool fire; // Flag set by ISR, must be volatile as it's shared between
+                    // ISR and Loop
 
+// Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip range
+// one by one
 object targets[] = {{20, CRGB::Red, true},
                     {22, CRGB::Red, true},
                     {24, CRGB::Red, true},
                     {26, CRGB::Red, true}};
 
+// Bullets are initialized as inactive and black
 object bullets[] = {
     {0, CRGB::Black, false}, {0, CRGB::Black, false}, {0, CRGB::Black, false}};
 
-CRGB leds[NUM_LEDS];
+CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 
+// --- FUNCTION PROTOTYPES ---
 void updateTarget();
 void updateBullet();
 void updateLeds();
 void triggerFire();
 
+// --- TIMING ENGINE (TickTwo) ---
+// Targets move every 400ms (Slow)
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
+// Bullets move every 100ms (Fast)
 TickTwo bulletTicker(updateBullet, 100, 0, MILLIS);
+// Screen refreshes every 5ms (High frame rate for smoothness/collision check)
 TickTwo ledTicker(updateLeds, 5, 0, MILLIS);
 
 void setup() {
+  // Configure button with internal pullup; triggers ISR when pressed (connected
+  // to GND)
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), triggerFire, FALLING);
+
+  // Initialize FastLED library
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
+
+  // Start all asynchronous timers
   targetTicker.start();
   bulletTicker.start();
   ledTicker.start();
-  fire = false;
+
+  fire = false; // Initialize the fire flag to false
 }
 
 void loop() {
+  // Update tickers: this checks if enough time has passed to run the callback
+  // functions
   bulletTicker.update();
   targetTicker.update();
   ledTicker.update();
 
+  // CHECK FOR INPUT: If the ISR set 'fire' to true, launch the first bullet
+  // Note: currently only uses bullets[0]; ignores the other 2 in the array
   if (fire) {
     bullets[0].color = CRGB::Blue;
     bullets[0].position = 0;
     bullets[0].active = true;
-    fire = false;
+    fire = false; // Reset flag so we don't fire again until next button press
   }
 }
 
+// LOGIC: Move targets from right to left
 void updateTarget() {
-
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active == true) {
       if (targets[i].position > 0)
-        targets[i].position--;
+        targets[i].position--; // Move left
       else {
-        // targets[i].position = NUM_LEDS;
+        // Target reached the end (index 0) without being hit
         targets[i].active = false;
       }
     }
   }
 };
 
+// LOGIC: Move active bullets from left to right
 void updateBullet() {
-
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].active == true) {
       if (bullets[i].position < NUM_LEDS)
-        bullets[i].position++;
+        bullets[i].position++; // Move right
       else
-        bullets[i].active = false;
+        bullets[i].active = false; // Bullet traveled off the end of the strip
     }
   }
 };
 
 /**
  * THE RENDERER & COLLISION ENGINE
- * This runs every 10ms to draw the current state to the LEDs.
+ * Handles drawing objects and checking if they overlap.
  */
 void updateLeds() {
-  FastLED.clear(); // Wipe the frame before drawing new positions
+  FastLED.clear(); // Clear the buffer (all LEDs to Black)
 
-  // 1. DRAW TARGETS FIRST
-  // This is crucial because collision detection below depends on seeing Red
-  // pixels.
+  // 1. DRAW TARGETS
+  // Drawn first so that bullet logic can "see" Red pixels in the buffer
   for (int i = 0; i < NUM_TARGETS; i++) {
-    if (targets[i].position > 0 && targets[i].position < NUM_LEDS)
+    if (targets[i].active && targets[i].position > 0 &&
+        targets[i].position < NUM_LEDS)
       leds[targets[i].position] = targets[i].color;
   }
 
   // 2. PROCESS BULLETS & CHECK COLLISIONS
   for (int i = 0; i < NUM_BULLETS; i++) {
 
-    // Check if the current bullet is sitting on a pixel that is already RED
-    // (This means the bullet hit a target drawn in step 1)
-    if (bullets[i].position > 0 && bullets[i].position < NUM_LEDS &&
+    // Check for collision: Is the bullet on-screen AND hitting a RED pixel?
+    if (bullets[i].active && bullets[i].position > 0 &&
+        bullets[i].position < NUM_LEDS &&
         leds[bullets[i].position] == CRGB::Red) {
 
-      // SEARCH: Which specific target is at this coordinate?
+      // FIND THE VICTIM: Iterate targets to find which one matches the bullet's
+      // position
       for (int j = 0; j < NUM_TARGETS; j++) {
         if (targets[j].position == bullets[i].position) {
-          targets[j].active = false; // Kill the target (move off-screen)
+          targets[j].active = false; // Deactivate target
           targets[j].color = CRGB::Black;
         }
       }
 
-      // KILL BULLET: Teleport it away so it stops moving/drawing
+      // RESET BULLET: Bullet is destroyed upon impact
       bullets[i].position = 0;
       bullets[i].active = false;
     }
 
-    // 3. DRAW BULLET (If it's still active and on-screen)
-    if (bullets[i].position > 0 && bullets[i].position < NUM_LEDS)
+    // 3. DRAW BULLET (Only if it survived the collision check above)
+    if (bullets[i].active && bullets[i].position > 0 &&
+        bullets[i].position < NUM_LEDS)
       leds[bullets[i].position] = bullets[i].color;
   }
 
-  // PLAYER/CANNON: Always keep the first LED blue so we know where we are
+  // PLAYER INDICATOR: Static blue light at the start of the strip
   leds[0] = CRGB::Blue;
 
-  FastLED.show(); // Push the data to the physical strip
+  FastLED.show(); // Transmit the color data to the physical LEDs
 }
 
+// ISR: This function runs instantly when Pin 3 goes from HIGH to LOW
 void triggerFire() { fire = true; };
