@@ -40,6 +40,7 @@ void updateTarget();
 void updateBullet();
 void updateLeds();
 void triggerFire();
+void generateTarget();
 
 // --- TIMING ENGINE (TickTwo) ---
 // Targets move every 400ms (Slow)
@@ -48,6 +49,8 @@ TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
 TickTwo bulletTicker(updateBullet, 100, 0, MILLIS);
 // Screen refreshes every 5ms (High frame rate for smoothness/collision check)
 TickTwo ledTicker(updateLeds, 5, 0, MILLIS);
+
+TickTwo targetGeneratorTicker(generateTarget, 500, 0, MILLIS);
 
 void setup() {
   // Configure button with internal pullup; triggers ISR when pressed (connected
@@ -62,6 +65,7 @@ void setup() {
   targetTicker.start();
   bulletTicker.start();
   ledTicker.start();
+  targetGeneratorTicker.start();
 
   fire = false; // Initialize the fire flag to false
 }
@@ -72,6 +76,7 @@ void loop() {
   bulletTicker.update();
   targetTicker.update();
   ledTicker.update();
+  targetGeneratorTicker.update();
 
   // CHECK FOR INPUT: If the ISR set 'fire' to true, launch the first bullet
   // Note: currently only uses bullets[0]; ignores the other 2 in the array
@@ -160,3 +165,13 @@ void updateLeds() {
 
 // ISR: This function runs instantly when Pin 3 goes from HIGH to LOW
 void triggerFire() { fire = true; };
+
+void generateTarget() {
+  for (int i = 0; i < NUM_TARGETS; i++) {
+    if (!targets[i].active) {
+      targets[i].position = NUM_LEDS + i;
+      targets[i].color = CRGB ::Red;
+      targets[i].active = true;
+    }
+  }
+};
