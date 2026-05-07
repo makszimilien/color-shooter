@@ -19,8 +19,6 @@ struct object {
 // --- GAME OBJECTS ---
 const byte NUM_TARGETS = 4;
 const byte NUM_BULLETS = 3;
-volatile bool fire; // Flag set by ISR, must be volatile as it's shared between
-                    // ISR and Loop
 
 // Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip range
 // one by one
@@ -66,8 +64,6 @@ void setup() {
   bulletTicker.start();
   ledTicker.start();
   targetGeneratorTicker.start();
-
-  fire = false; // Initialize the fire flag to false
 }
 
 void loop() {
@@ -77,15 +73,6 @@ void loop() {
   targetTicker.update();
   ledTicker.update();
   targetGeneratorTicker.update();
-
-  // CHECK FOR INPUT: If the ISR set 'fire' to true, launch the first bullet
-  // Note: currently only uses bullets[0]; ignores the other 2 in the array
-  if (fire) {
-    bullets[0].color = CRGB::Blue;
-    bullets[0].position = 0;
-    bullets[0].active = true;
-    fire = false; // Reset flag so we don't fire again until next button press
-  }
 }
 
 // LOGIC: Move targets from right to left
@@ -164,7 +151,22 @@ void updateLeds() {
 }
 
 // ISR: This function runs instantly when Pin 3 goes from HIGH to LOW
-void triggerFire() { fire = true; };
+void triggerFire() {
+  int i = 0;          // Start at the first index
+  bool found = false; // Flag to track if we've successfully "fired" a bullet
+
+  while (i < NUM_BULLETS && !found) {
+    if (!bullets[i].active) {
+      // Found the first available bullet! Set its values.
+      bullets[i].position = 0;
+      bullets[i].color = CRGB::Blue;
+      bullets[i].active = true;
+
+      found = true; // Set flag to true to exit the loop immediately
+    }
+    i++; // Move to the next index
+  }
+};
 
 void generateTarget() {
   for (int i = 0; i < NUM_TARGETS; i++) {
