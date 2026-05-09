@@ -41,6 +41,7 @@ void updateLeds();
 void trigger();
 void fire();
 void generateTarget();
+CRGB randomTargetColor();
 
 // --- TIMING ENGINE (TickTwo) ---
 // Targets move every 400ms (Slow)
@@ -60,12 +61,16 @@ void setup() {
 
   // Initialize FastLED library
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
+  FastLED.setBrightness(64);
 
   // Start all asynchronous timers
   targetTicker.start();
   bulletTicker.start();
   ledTicker.start();
   targetGeneratorTicker.start();
+  for (int i = 0; i < NUM_TARGETS; i++) {
+    targets[i].color = randomTargetColor();
+  }
 }
 
 void loop() {
@@ -149,7 +154,7 @@ void updateLeds() {
   }
 
   // PLAYER INDICATOR: Static blue light at the start of the strip
-  leds[0] = CRGB::Blue;
+  leds[0] = CRGB::White;
 
   FastLED.show(); // Transmit the color data to the physical LEDs
 }
@@ -179,8 +184,13 @@ void generateTarget() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (!targets[i].active) {
       targets[i].position = NUM_LEDS + i;
-      targets[i].color = CRGB ::Red;
+      targets[i].color = randomTargetColor();
       targets[i].active = true;
     }
   }
 };
+
+CRGB randomTargetColor() {
+  CRGB colors[] = {CRGB::Red, CRGB::Green, CRGB::Blue};
+  return colors[random(0, 3)];
+}
