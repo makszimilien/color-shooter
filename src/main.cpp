@@ -19,9 +19,10 @@ struct object {
 // --- GAME OBJECTS ---
 const byte NUM_TARGETS = 4;
 const byte NUM_BULLETS = 3;
+volatile bool triggered = false;
 
-// Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip range
-// one by one
+// Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip
+// range one by one
 object targets[] = {{20, CRGB::Red, true},
                     {22, CRGB::Red, true},
                     {24, CRGB::Red, true},
@@ -37,16 +38,17 @@ CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 void updateTarget();
 void updateBullet();
 void updateLeds();
-void triggerFire();
+void trigger();
+void fire();
 void generateTarget();
 
 // --- TIMING ENGINE (TickTwo) ---
 // Targets move every 400ms (Slow)
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
 // Bullets move every 100ms (Fast)
-TickTwo bulletTicker(updateBullet, 100, 0, MILLIS);
+TickTwo bulletTicker(updateBullet, 50, 0, MILLIS);
 // Screen refreshes every 5ms (High frame rate for smoothness/collision check)
-TickTwo ledTicker(updateLeds, 5, 0, MILLIS);
+TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
 
 TickTwo targetGeneratorTicker(generateTarget, 500, 0, MILLIS);
 
@@ -54,7 +56,7 @@ void setup() {
   // Configure button with internal pullup; triggers ISR when pressed (connected
   // to GND)
   pinMode(BUTTON_PIN, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), triggerFire, FALLING);
+  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), trigger, FALLING);
 
   // Initialize FastLED library
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
@@ -73,6 +75,8 @@ void loop() {
   targetTicker.update();
   ledTicker.update();
   targetGeneratorTicker.update();
+  if (triggered)
+    fire();
 }
 
 // LOGIC: Move targets from right to left
@@ -151,14 +155,16 @@ void updateLeds() {
 }
 
 // ISR: This function runs instantly when Pin 3 goes from HIGH to LOW
-void triggerFire() {
+void trigger() { triggered = true; }
+
+void fire() {
   int i = 0;          // Start at the first index
   bool found = false; // Flag to track if we've successfully "fired" a bullet
 
   while (i < NUM_BULLETS && !found) {
     if (!bullets[i].active) {
       // Found the first available bullet! Set its values.
-      bullets[i].position = 0;
+      bullets[i].position = 1;
       bullets[i].color = CRGB::Blue;
       bullets[i].active = true;
 
@@ -166,6 +172,7 @@ void triggerFire() {
     }
     i++; // Move to the next index
   }
+  triggered = false;
 };
 
 void generateTarget() {
