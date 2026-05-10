@@ -4,8 +4,9 @@
 
 // --- HARDWARE CONFIGURATION ---
 const byte DATA_PIN = 2; // Pin connected to the WS2812B Data Input
-const byte BUTTON_PIN =
-    3; // Pin connected to the button (Interrupt 0 on Pro Micro)
+const byte RED_PIN = 3;
+const byte GREEN_PIN = 0;
+const byte BLUE_PIN = 7;
 const byte NUM_LEDS = 20; // Total length of your LED strip
 #define COLOR_ORDER GRB   // Standard color sequence for most WS2812B strips
 
@@ -19,7 +20,9 @@ struct object {
 // --- GAME OBJECTS ---
 const byte NUM_TARGETS = 4;
 const byte NUM_BULLETS = 3;
-volatile bool triggered = false;
+volatile bool redTriggered = false;
+volatile bool greenTriggered = false;
+volatile bool blueTriggered = false;
 
 // Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip
 // range one by one
@@ -38,8 +41,10 @@ CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 void updateTarget();
 void updateBullet();
 void updateLeds();
-void trigger();
-void fire();
+void triggerRed();
+void triggerGreen();
+void triggerBlue();
+void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
 
@@ -56,8 +61,12 @@ TickTwo targetGeneratorTicker(generateTarget, 500, 0, MILLIS);
 void setup() {
   // Configure button with internal pullup; triggers ISR when pressed (connected
   // to GND)
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), trigger, FALLING);
+  pinMode(RED_PIN, INPUT_PULLUP);
+  pinMode(GREEN_PIN, INPUT_PULLUP);
+  pinMode(BLUE_PIN, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(RED_PIN), triggerRed, RISING);
+  attachInterrupt(digitalPinToInterrupt(GREEN_PIN), triggerGreen, RISING);
+  attachInterrupt(digitalPinToInterrupt(BLUE_PIN), triggerBlue, RISING);
 
   // Initialize FastLED library
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
@@ -80,8 +89,12 @@ void loop() {
   targetTicker.update();
   ledTicker.update();
   targetGeneratorTicker.update();
-  if (triggered)
-    fire();
+  if (redTriggered)
+    fire(CRGB::Red);
+  if (greenTriggered)
+    fire(CRGB::Green);
+  if (blueTriggered)
+    fire(CRGB::Blue);
 }
 
 // LOGIC: Move targets from right to left
@@ -160,9 +173,11 @@ void updateLeds() {
 }
 
 // ISR: This function runs instantly when Pin 3 goes from HIGH to LOW
-void trigger() { triggered = true; }
+void triggerRed() { redTriggered = true; }
+void triggerGreen() { greenTriggered = true; }
+void triggerBlue() { blueTriggered = true; }
 
-void fire() {
+void fire(CRGB color) {
   int i = 0;          // Start at the first index
   bool found = false; // Flag to track if we've successfully "fired" a bullet
 
@@ -170,14 +185,19 @@ void fire() {
     if (!bullets[i].active) {
       // Found the first available bullet! Set its values.
       bullets[i].position = 1;
-      bullets[i].color = CRGB::Blue;
+      bullets[i].color = color;
       bullets[i].active = true;
 
       found = true; // Set flag to true to exit the loop immediately
     }
     i++; // Move to the next index
   }
-  triggered = false;
+  if (color == CRGB::Red)
+    redTriggered = false;
+  if (color == CRGB::Green)
+    greenTriggered = false;
+  if (color == CRGB::Blue)
+    blueTriggered = false;
 };
 
 void generateTarget() {
