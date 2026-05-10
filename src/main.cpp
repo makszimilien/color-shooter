@@ -144,20 +144,24 @@ void updateLeds() {
     // Check for collision: Is the bullet on-screen AND hitting a RED pixel?
     if (bullets[i].active && bullets[i].position > 0 &&
         bullets[i].position < NUM_LEDS &&
-        leds[bullets[i].position] == CRGB::Red) {
+        leds[bullets[i].position] != CRGB::Black) {
 
       // FIND THE VICTIM: Iterate targets to find which one matches the bullet's
       // position
       for (int j = 0; j < NUM_TARGETS; j++) {
         if (targets[j].position == bullets[i].position) {
-          targets[j].active = false; // Deactivate target
-          targets[j].color = CRGB::Black;
+          if (targets[j].color == bullets[i].color) {
+            targets[j].active = false; // Deactivate target
+            targets[j].color = CRGB::Black;
+            // RESET BULLET: Bullet is destroyed upon impact
+            bullets[i].position = 0;
+            bullets[i].active = false;
+          } else {
+            bullets[i].position = 0;
+            bullets[i].active = false;
+          }
         }
       }
-
-      // RESET BULLET: Bullet is destroyed upon impact
-      bullets[i].position = 0;
-      bullets[i].active = false;
     }
 
     // 3. DRAW BULLET (Only if it survived the collision check above)
