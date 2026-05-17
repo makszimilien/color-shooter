@@ -24,6 +24,16 @@ volatile bool redTriggered = false;
 volatile bool greenTriggered = false;
 volatile bool blueTriggered = false;
 
+// --- VARIABLE DEBOUNCE CONFIGURATION ---
+unsigned long debounceDelay =
+    250; // Adjust this value (in ms) to vary debounce sensitivity
+volatile unsigned long lastRedTime =
+    0; // Tracks last valid trigger time for Red
+volatile unsigned long lastGreenTime =
+    0; // Tracks last valid trigger time for Green
+volatile unsigned long lastBlueTime =
+    0; // Tracks last valid trigger time for Blue
+
 // Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip
 // range one by one
 object targets[] = {{20, CRGB::Red, true},
@@ -61,9 +71,9 @@ TickTwo targetGeneratorTicker(generateTarget, 500, 0, MILLIS);
 void setup() {
   // Configure button with internal pullup; triggers ISR when pressed (connected
   // to GND)
-  pinMode(RED_PIN, INPUT_PULLUP);
-  pinMode(GREEN_PIN, INPUT_PULLUP);
-  pinMode(BLUE_PIN, INPUT_PULLUP);
+  pinMode(RED_PIN, INPUT);
+  pinMode(GREEN_PIN, INPUT);
+  pinMode(BLUE_PIN, INPUT);
   attachInterrupt(digitalPinToInterrupt(RED_PIN), triggerRed, RISING);
   attachInterrupt(digitalPinToInterrupt(GREEN_PIN), triggerGreen, RISING);
   attachInterrupt(digitalPinToInterrupt(BLUE_PIN), triggerBlue, RISING);
@@ -176,10 +186,32 @@ void updateLeds() {
   FastLED.show(); // Transmit the color data to the physical LEDs
 }
 
-// ISR: This function runs instantly when Pin 3 goes from HIGH to LOW
-void triggerRed() { redTriggered = true; }
-void triggerGreen() { greenTriggered = true; }
-void triggerBlue() { blueTriggered = true; }
+// --- DEBOUNCED INTERRUPT SERVICE ROUTINES ---
+// Check if enough time has passed since the last registration before triggering
+// again.
+void triggerRed() {
+  unsigned long currentTime = millis();
+  if (currentTime - lastRedTime > debounceDelay) {
+    redTriggered = true;
+    lastRedTime = currentTime;
+  }
+}
+
+void triggerGreen() {
+  unsigned long currentTime = millis();
+  if (currentTime - lastGreenTime > debounceDelay) {
+    greenTriggered = true;
+    lastGreenTime = currentTime;
+  }
+}
+
+void triggerBlue() {
+  unsigned long currentTime = millis();
+  if (currentTime - lastBlueTime > debounceDelay) {
+    blueTriggered = true;
+    lastBlueTime = currentTime;
+  }
+}
 
 void fire(CRGB color) {
   int i = 0;          // Start at the first index
