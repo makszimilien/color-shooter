@@ -2,13 +2,13 @@
 #include <FastLED.h>
 #include <TickTwo.h>
 
-// --- HARDWARE CONFIGURATION ---
-const byte DATA_PIN = 6; // Pin connected to the WS2812B Data Input
-const byte RED_PIN = 3;
-const byte GREEN_PIN = 0;
-const byte BLUE_PIN = 7;
-const byte NUM_LEDS = 20; // Total length of your LED strip
-#define COLOR_ORDER GRB   // Standard color sequence for most WS2812B strips
+// --- HARDWARE CONFIGURATION (ESP32 SPECIFIC) ---
+const byte DATA_PIN = 13;  // Moved to GPIO 13 (Safe HSPI MOSI pin)
+const byte RED_PIN = 5;    // Moved to GPIO 12
+const byte GREEN_PIN = 18; // Moved to GPIO 14 (Avoids GPIO 0 boot issue)
+const byte BLUE_PIN = 19;  // Moved to GPIO 15
+const byte NUM_LEDS = 20;  // Total length of your LED strip
+#define COLOR_ORDER GRB    // Standard color sequence for most WS2812B strips
 
 // --- DATA STRUCTURES ---
 struct object {
@@ -34,8 +34,7 @@ volatile unsigned long lastGreenTime =
 volatile unsigned long lastBlueTime =
     0; // Tracks last valid trigger time for Blue
 
-// Targets are staggered (20, 22, 24, 26) so they "enter" the 0-19 strip
-// range one by one
+// Targets are staggered so they "enter" the 0-19 strip range one by one
 object targets[] = {{20, CRGB::Red, true},
                     {22, CRGB::Red, true},
                     {24, CRGB::Red, true},
@@ -51,32 +50,33 @@ CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 void updateTarget();
 void updateBullet();
 void updateLeds();
-void triggerRed();
-void triggerGreen();
-void triggerBlue();
+void IRAM_ATTR triggerRed();   // Added IRAM_ATTR attribute
+void IRAM_ATTR triggerGreen(); // Added IRAM_ATTR attribute
+void IRAM_ATTR triggerBlue();  // Added IRAM_ATTR attribute
 void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
 
 // --- TIMING ENGINE (TickTwo) ---
-// Targets move every 400ms (Slow)
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
-// Bullets move every 100ms (Fast)
 TickTwo bulletTicker(updateBullet, 45, 0, MILLIS);
-// Screen refreshes every 5ms (High frame rate for smoothness/collision check)
 TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
-
 TickTwo targetGeneratorTicker(generateTarget, 500, 0, MILLIS);
 
 void setup() {
-  // Configure button with internal pullup; triggers ISR when pressed (connected
-  // to GND)
-  pinMode(RED_PIN, INPUT);
-  pinMode(GREEN_PIN, INPUT);
-  pinMode(BLUE_PIN, INPUT);
-  attachInterrupt(digitalPinToInterrupt(RED_PIN), triggerRed, RISING);
-  attachInterrupt(digitalPinToInterrupt(GREEN_PIN), triggerGreen, RISING);
-  attachInterrupt(digitalPinToInterrupt(BLUE_PIN), triggerBlue, RISING);
+  Serial.begin(115200); // Upgraded baud rate for ESP32
+
+  // Configure buttons with internal pullup; triggers ISR when pressed
+  // Note: INPUT_PULLUP is usually safer for buttons wired directly to GND
+  pinMode(RED_PIN, INPUT_PULLUP);
+  pinMode(GREEN_PIN, INPUT_PULLUP);
+  pinMode(BLUE_PIN, INPUT_PULLUP);
+
+  // ESP32 maps interrupts directly to GPIO pins without digitalPinToInterrupt
+  // Changed to FALLING assuming buttons connect pin to GND when pressed
+  attachInterrupt(RED_PIN, triggerRed, FALLING);
+  attachInterrupt(GREEN_PIN, triggerGreen, FALLING);
+  attachInterrupt(BLUE_PIN, triggerBlue, FALLING);
 
   // Initialize FastLED library
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
@@ -87,18 +87,19 @@ void setup() {
   bulletTicker.start();
   ledTicker.start();
   targetGeneratorTicker.start();
+
   for (int i = 0; i < NUM_TARGETS; i++) {
     targets[i].color = randomTargetColor();
   }
 }
 
 void loop() {
-  // Update tickers: this checks if enough time has passed to run the callback
-  // functions
+  // Update tickers
   targetTicker.update();
   bulletTicker.update();
   ledTicker.update();
   targetGeneratorTicker.update();
+
   if (redTriggered)
     fire(CRGB::Red);
   if (greenTriggered)
@@ -114,12 +115,11 @@ void updateTarget() {
       if (targets[i].position > 0)
         targets[i].position--; // Move left
       else {
-        // Target reached the end (index 0) without being hit
         targets[i].active = false;
       }
     }
   }
-};
+}
 
 // LOGIC: Move active bullets from left to right
 void updateBullet() {
@@ -144,20 +144,16 @@ void updateBullet() {
         }
       }
       bullets[i].position++; // Move
-    } else
-      bullets[i].active = false; // Bullet traveled off the end of the strip
+    } else {
+      bullets[i].active = false;
+    }
   }
-};
+}
 
-/**
- * THE RENDERER & COLLISION ENGINE
- * Handles drawing objects and checking if they overlap.
- */
 void updateLeds() {
-  FastLED.clear(); // Clear the buffer (all LEDs to Black)
+  FastLED.clear();
 
   // 1. DRAW TARGETS
-  // Drawn first so that bullet logic can "see" Red pixels in the buffer
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active && targets[i].position > 0 &&
         targets[i].position < NUM_LEDS)
@@ -165,7 +161,6 @@ void updateLeds() {
   }
 
   // 2. DRAW BULLETS
-  // Drawn first so that bullet logic can "see" Red pixels in the buffer
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].active && bullets[i].position > 0 &&
         bullets[i].position < NUM_LEDS) {
@@ -173,16 +168,14 @@ void updateLeds() {
     }
   }
 
-  // PLAYER INDICATOR: Static blue light at the start of the strip
+  // PLAYER INDICATOR
   leds[0] = CRGB::White;
 
-  FastLED.show(); // Transmit the color data to the physical LEDs
+  FastLED.show();
 }
 
-// --- DEBOUNCED INTERRUPT SERVICE ROUTINES ---
-// Check if enough time has passed since the last registration before
-// triggering again.
-void triggerRed() {
+// --- DEBOUNCED INTERRUPT SERVICE ROUTINES (WITH IRAM_ATTR) ---
+void IRAM_ATTR triggerRed() {
   unsigned long currentTime = millis();
   if (currentTime - lastRedTime > debounceDelay) {
     redTriggered = true;
@@ -190,7 +183,7 @@ void triggerRed() {
   }
 }
 
-void triggerGreen() {
+void IRAM_ATTR triggerGreen() {
   unsigned long currentTime = millis();
   if (currentTime - lastGreenTime > debounceDelay) {
     greenTriggered = true;
@@ -198,7 +191,7 @@ void triggerGreen() {
   }
 }
 
-void triggerBlue() {
+void IRAM_ATTR triggerBlue() {
   unsigned long currentTime = millis();
   if (currentTime - lastBlueTime > debounceDelay) {
     blueTriggered = true;
@@ -207,19 +200,17 @@ void triggerBlue() {
 }
 
 void fire(CRGB color) {
-  int i = 0;          // Start at the first index
-  bool found = false; // Flag to track if we've successfully "fired" a bullet
+  int i = 0;
+  bool found = false;
 
   while (i < NUM_BULLETS && !found) {
     if (!bullets[i].active) {
-      // Found the first available bullet! Set its values.
       bullets[i].position = 1;
       bullets[i].color = color;
       bullets[i].active = true;
-
-      found = true; // Set flag to true to exit the loop immediately
+      found = true;
     }
-    i++; // Move to the next index
+    i++;
   }
   if (color == CRGB::Red)
     redTriggered = false;
@@ -227,7 +218,7 @@ void fire(CRGB color) {
     greenTriggered = false;
   if (color == CRGB::Blue)
     blueTriggered = false;
-};
+}
 
 void generateTarget() {
   for (int i = 0; i < NUM_TARGETS; i++) {
@@ -237,9 +228,11 @@ void generateTarget() {
       targets[i].active = true;
     }
   }
-};
+}
 
 CRGB randomTargetColor() {
   CRGB colors[] = {CRGB::Red, CRGB::Green, CRGB::Blue};
-  return colors[random(0, 3)];
+  // Use ESP32 true hardware random generator instead of pseudo-random random()
+  uint32_t r = esp_random() % 3;
+  return colors[r];
 }
