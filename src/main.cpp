@@ -3,7 +3,7 @@
 #include <TickTwo.h>
 
 // --- HARDWARE CONFIGURATION ---
-const byte DATA_PIN = 2; // Pin connected to the WS2812B Data Input
+const byte DATA_PIN = 6; // Pin connected to the WS2812B Data Input
 const byte RED_PIN = 3;
 const byte GREEN_PIN = 0;
 const byte BLUE_PIN = 7;
@@ -95,8 +95,8 @@ void setup() {
 void loop() {
   // Update tickers: this checks if enough time has passed to run the callback
   // functions
-  bulletTicker.update();
   targetTicker.update();
+  bulletTicker.update();
   ledTicker.update();
   targetGeneratorTicker.update();
   if (redTriggered)
@@ -125,9 +125,24 @@ void updateTarget() {
 void updateBullet() {
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].active == true) {
-      if (bullets[i].position < NUM_LEDS)
+      if (bullets[i].position < NUM_LEDS) {
         bullets[i].position++; // Move right
-      else
+
+        for (int j = 0; j < NUM_TARGETS; j++) {
+          if (targets[j].position == bullets[i].position) {
+            if (targets[j].color == bullets[i].color) {
+              targets[j].active = false; // Deactivate target
+              targets[j].color = CRGB::Black;
+              // RESET BULLET: Bullet is destroyed upon impact
+              bullets[i].position = 0;
+              bullets[i].active = false;
+            } else {
+              bullets[i].position = 0;
+              bullets[i].active = false;
+            }
+          }
+        }
+      } else
         bullets[i].active = false; // Bullet traveled off the end of the strip
     }
   }
@@ -148,36 +163,13 @@ void updateLeds() {
       leds[targets[i].position] = targets[i].color;
   }
 
-  // 2. PROCESS BULLETS & CHECK COLLISIONS
+  // 2. DRAW BULLETS
+  // Drawn first so that bullet logic can "see" Red pixels in the buffer
   for (int i = 0; i < NUM_BULLETS; i++) {
-
-    // Check for collision: Is the bullet on-screen AND hitting a RED pixel?
     if (bullets[i].active && bullets[i].position > 0 &&
-        bullets[i].position < NUM_LEDS &&
-        leds[bullets[i].position] != CRGB::Black) {
-
-      // FIND THE VICTIM: Iterate targets to find which one matches the bullet's
-      // position
-      for (int j = 0; j < NUM_TARGETS; j++) {
-        if (targets[j].position == bullets[i].position) {
-          if (targets[j].color == bullets[i].color) {
-            targets[j].active = false; // Deactivate target
-            targets[j].color = CRGB::Black;
-            // RESET BULLET: Bullet is destroyed upon impact
-            bullets[i].position = 0;
-            bullets[i].active = false;
-          } else {
-            bullets[i].position = 0;
-            bullets[i].active = false;
-          }
-        }
-      }
-    }
-
-    // 3. DRAW BULLET (Only if it survived the collision check above)
-    if (bullets[i].active && bullets[i].position > 0 &&
-        bullets[i].position < NUM_LEDS)
+        bullets[i].position < NUM_LEDS) {
       leds[bullets[i].position] = bullets[i].color;
+    }
   }
 
   // PLAYER INDICATOR: Static blue light at the start of the strip
