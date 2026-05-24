@@ -26,7 +26,7 @@ volatile bool blueTriggered = false;
 
 // --- VARIABLE DEBOUNCE CONFIGURATION ---
 unsigned long debounceDelay =
-    250; // Adjust this value (in ms) to vary debounce sensitivity
+    150; // Adjust this value (in ms) to vary debounce sensitivity
 volatile unsigned long lastRedTime =
     0; // Tracks last valid trigger time for Red
 volatile unsigned long lastGreenTime =
@@ -62,7 +62,7 @@ CRGB randomTargetColor();
 // Targets move every 400ms (Slow)
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
 // Bullets move every 100ms (Fast)
-TickTwo bulletTicker(updateBullet, 50, 0, MILLIS);
+TickTwo bulletTicker(updateBullet, 45, 0, MILLIS);
 // Screen refreshes every 5ms (High frame rate for smoothness/collision check)
 TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
 
@@ -124,16 +124,16 @@ void updateTarget() {
 // LOGIC: Move active bullets from left to right
 void updateBullet() {
   for (int i = 0; i < NUM_BULLETS; i++) {
-    if (bullets[i].active == true) {
-      if (bullets[i].position < NUM_LEDS) {
-        bullets[i].position++; // Move right
+    if (bullets[i].active == true && bullets[i].position > 0 &&
+        bullets[i].position < NUM_LEDS) {
 
+      if (leds[bullets[i].position] != CRGB::Black) {
         for (int j = 0; j < NUM_TARGETS; j++) {
-          if (targets[j].position == bullets[i].position) {
+          if (targets[j].position == bullets[i].position ||
+              targets[j].position == bullets[i].position + 1) {
             if (targets[j].color == bullets[i].color) {
-              targets[j].active = false; // Deactivate target
+              targets[j].active = false;
               targets[j].color = CRGB::Black;
-              // RESET BULLET: Bullet is destroyed upon impact
               bullets[i].position = 0;
               bullets[i].active = false;
             } else {
@@ -142,9 +142,10 @@ void updateBullet() {
             }
           }
         }
-      } else
-        bullets[i].active = false; // Bullet traveled off the end of the strip
-    }
+      }
+      bullets[i].position++; // Move
+    } else
+      bullets[i].active = false; // Bullet traveled off the end of the strip
   }
 };
 
@@ -179,8 +180,8 @@ void updateLeds() {
 }
 
 // --- DEBOUNCED INTERRUPT SERVICE ROUTINES ---
-// Check if enough time has passed since the last registration before triggering
-// again.
+// Check if enough time has passed since the last registration before
+// triggering again.
 void triggerRed() {
   unsigned long currentTime = millis();
   if (currentTime - lastRedTime > debounceDelay) {
