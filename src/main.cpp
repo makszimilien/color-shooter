@@ -3,12 +3,12 @@
 #include <TickTwo.h>
 
 // --- HARDWARE CONFIGURATION (ESP32 SPECIFIC) ---
-const byte DATA_PIN = 13;  // Moved to GPIO 13 (Safe HSPI MOSI pin)
-const byte RED_PIN = 5;    // Moved to GPIO 12
-const byte GREEN_PIN = 18; // Moved to GPIO 14 (Avoids GPIO 0 boot issue)
-const byte BLUE_PIN = 19;  // Moved to GPIO 15
-const byte NUM_LEDS = 20;  // Total length of your LED strip
-#define COLOR_ORDER GRB    // Standard color sequence for most WS2812B strips
+const byte DATA_PIN = 13;
+const byte RED_PIN = 5;
+const byte GREEN_PIN = 18;
+const byte BLUE_PIN = 19;
+const byte NUM_LEDS = 20;
+#define COLOR_ORDER GRB // Standard color sequence for most WS2812B strips
 
 // --- DATA STRUCTURES ---
 struct object {
@@ -59,9 +59,9 @@ CRGB randomTargetColor();
 
 // --- TIMING ENGINE (TickTwo) ---
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
-TickTwo bulletTicker(updateBullet, 45, 0, MILLIS);
+TickTwo bulletTicker(updateBullet, 50, 0, MILLIS);
 TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
-TickTwo targetGeneratorTicker(generateTarget, 500, 0, MILLIS);
+TickTwo targetGeneratorTicker(generateTarget, 1000, 0, MILLIS);
 
 void setup() {
   Serial.begin(115200); // Upgraded baud rate for ESP32
@@ -130,10 +130,11 @@ void updateBullet() {
       if (leds[bullets[i].position] != CRGB::Black) {
         for (int j = 0; j < NUM_TARGETS; j++) {
           if (targets[j].position == bullets[i].position ||
-              targets[j].position == bullets[i].position + 1) {
+              targets[j].position == bullets[i].position - 1) {
             if (targets[j].color == bullets[i].color) {
               targets[j].active = false;
               targets[j].color = CRGB::Black;
+              targets[j].position = NUM_LEDS;
               bullets[i].position = 0;
               bullets[i].active = false;
             } else {
@@ -223,9 +224,10 @@ void fire(CRGB color) {
 void generateTarget() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (!targets[i].active) {
-      targets[i].position = NUM_LEDS + i;
+      targets[i].position = NUM_LEDS + 2;
       targets[i].color = randomTargetColor();
       targets[i].active = true;
+      break;
     }
   }
 }
