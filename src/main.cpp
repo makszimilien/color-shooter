@@ -1,5 +1,7 @@
-#include "Audio.h"
-#include "LittleFS.h"
+#include "AudioFileSourcePROGMEM.h"
+#include "AudioGeneratorWAV.h"
+#include "AudioOutputI2S.h"
+#include "sounds.h"
 #include <Arduino.h>
 #include <FastLED.h>
 #include <TickTwo.h>
@@ -56,9 +58,11 @@ object bullets[] = {
 
 CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 
-// AUDIO
-Audio audio;
-// --- MULTI-CORE AUDIO CONFIGURATION ---
+// --- AUDIO OBJECT POINTERS ---
+AudioGeneratorWAV *wav = nullptr;
+AudioFileSourcePROGMEM *file = nullptr;
+AudioOutputI2S *out = nullptr;
+
 TaskHandle_t AudioTask;
 volatile bool audioTriggered = false;
 
@@ -72,7 +76,7 @@ void IRAM_ATTR triggerBlue();  // Added IRAM_ATTR attribute
 void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
-void AudioLoopTask(void *pvParameters); // Worker function for Core 0
+void AudioLoopTask(void *pvParameters);
 
 // --- TIMING ENGINE (TickTwo) ---
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
@@ -109,40 +113,20 @@ void setup() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     targets[i].color = randomTargetColor();
   }
+  // FIXED: Build the audio pipeline once at startup. No runtime heap
+  // modifications!
+  out = new AudioOutputI2S();
+  out->SetPinout(I2S_BCLK, I2S_LRCK, I2S_DOUT);
 
-  // 1. Initialize the internal Flash File System (LittleFS)
-  if (!LittleFS.begin(true)) {
-    Serial.println("An Error has occurred while mounting LittleFS");
-    return;
-  }
-  // Diagnostic check to print files in LittleFS
-  File root = LittleFS.open("/");
-  File file = root.openNextFile();
-  if (!file) {
-    Serial.println(
-        "LittleFS is EMPTY! The flash upload failed or image was blank.");
-  }
-  while (file) {
-    Serial.print("Found File: ");
-    Serial.println(file.name());
-    file = root.openNextFile();
-  }
-  // 2. Configure I2S speaker pins
-  audio.setPinout(I2S_BCLK, I2S_LRCK, I2S_DOUT);
-  audio.setVolume(12); // 0 to 21
+  file = new AudioFileSourcePROGMEM(shootingSound, shootingSoundLen);
+  wav = new AudioGeneratorWAV();
 
-  // 3. Spawns the Audio task worker onto Core 0
-  xTaskCreatePinnedToCore(
-      AudioLoopTask, /* Task function. */
-      "AudioTask",   /* Name of task. */
-      10000,         /* Stack size of task (in bytes) */
-      NULL,          /* Parameter of the task */
-      2,             /* Priority of the task */
-      &AudioTask,    /* Task handle to keep track of created task */
-      0              /* Pin task to core 0 */
-  );
+  // Pin the loop background engine to Core 0
+  xTaskCreatePinnedToCore(AudioLoopTask, "AudioTask", 4096, NULL, 3, &AudioTask,
+                          0);
 
-  Serial.println("Game Setup Complete. Audio task assigned to Core 0.");
+  Serial.println(
+      "System initialized safely. Static memory architecture active.");
 }
 
 void loop() {
@@ -160,20 +144,33 @@ void loop() {
     fire(CRGB::Blue);
 }
 
-// THIS THREAD RUNS CONTINUOUSLY ON CORE 0
+// --- CORE 0 BACKEND: NO MEMORY LEAKS OR POINTER DELETIONS ---
 void AudioLoopTask(void *pvParameters) {
   for (;;) {
-    // If a game event requests audio, handle the slow file open operations here
     if (audioTriggered) {
-      audio.connecttoFS(LittleFS, "/sound.wav");
-      audioTriggered = false;
+      audioTriggered = false; // Reset first to avoid thread collisions
+
+      if (wav->isRunning()) {
+        wav->stop();
+      }
+
+      // FIXED: Safely reset the stream state and reopen the flash pointer
+      file->close();
+      file->open(shootingSound, shootingSoundLen);
+
+      // Start playback cleanly
+      wav->begin(file, out);
     }
 
-    audio.loop(); // Keeps feeding I2S DMA buffers smoothly
-
-    // A minor delay yields control back to FreeRTOS so the Core 0 watchdog
-    // doesn't panic
-    vTaskDelay(1 / portTICK_PERIOD_MS);
+    if (wav->isRunning()) {
+      if (!wav->loop()) {
+        wav->stop();
+      }
+    } else {
+      // Sleep Core 0 briefly if no audio is actively running to prevent
+      // watchdog resets
+      vTaskDelay(5 / portTICK_PERIOD_MS);
+    }
   }
 }
 
@@ -288,6 +285,7 @@ void fire(CRGB color) {
     greenTriggered = false;
   if (color == CRGB::Blue)
     blueTriggered = false;
+  // Set flag: Core 0 catches this instantly with zero delay to the game loop
   audioTriggered = true;
 }
 
