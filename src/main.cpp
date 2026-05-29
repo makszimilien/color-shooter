@@ -1,6 +1,10 @@
+#include "Audio.h"
+#include "LittleFS.h"
 #include <Arduino.h>
 #include <FastLED.h>
 #include <TickTwo.h>
+
+#define COLOR_ORDER GRB // Standard color sequence for most WS2812B strips
 
 // --- HARDWARE CONFIGURATION (ESP32 SPECIFIC) ---
 const byte DATA_PIN = 13;
@@ -8,7 +12,11 @@ const byte RED_PIN = 5;
 const byte GREEN_PIN = 18;
 const byte BLUE_PIN = 19;
 const byte NUM_LEDS = 20;
-#define COLOR_ORDER GRB // Standard color sequence for most WS2812B strips
+
+// Define I2S pins for MAX98357A
+const byte I2S_LRCK = 25;
+const byte I2S_BCLK = 26;
+const byte I2S_DOUT = 33;
 
 // --- DATA STRUCTURES ---
 struct object {
@@ -23,6 +31,8 @@ const byte NUM_BULLETS = 3;
 volatile bool redTriggered = false;
 volatile bool greenTriggered = false;
 volatile bool blueTriggered = false;
+byte health = 5;
+int score = 0;
 
 // --- VARIABLE DEBOUNCE CONFIGURATION ---
 unsigned long debounceDelay =
@@ -46,6 +56,12 @@ object bullets[] = {
 
 CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 
+// AUDIO
+Audio audio;
+// --- MULTI-CORE AUDIO CONFIGURATION ---
+TaskHandle_t AudioTask;
+volatile bool audioTriggered = false;
+
 // --- FUNCTION PROTOTYPES ---
 void updateTarget();
 void updateBullet();
@@ -56,6 +72,7 @@ void IRAM_ATTR triggerBlue();  // Added IRAM_ATTR attribute
 void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
+void AudioLoopTask(void *pvParameters); // Worker function for Core 0
 
 // --- TIMING ENGINE (TickTwo) ---
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
@@ -65,6 +82,7 @@ TickTwo targetGeneratorTicker(generateTarget, 1000, 0, MILLIS);
 
 void setup() {
   Serial.begin(115200); // Upgraded baud rate for ESP32
+  delay(500);
 
   // Configure buttons with internal pullup; triggers ISR when pressed
   // Note: INPUT_PULLUP is usually safer for buttons wired directly to GND
@@ -91,6 +109,40 @@ void setup() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     targets[i].color = randomTargetColor();
   }
+
+  // 1. Initialize the internal Flash File System (LittleFS)
+  if (!LittleFS.begin(true)) {
+    Serial.println("An Error has occurred while mounting LittleFS");
+    return;
+  }
+  // Diagnostic check to print files in LittleFS
+  File root = LittleFS.open("/");
+  File file = root.openNextFile();
+  if (!file) {
+    Serial.println(
+        "LittleFS is EMPTY! The flash upload failed or image was blank.");
+  }
+  while (file) {
+    Serial.print("Found File: ");
+    Serial.println(file.name());
+    file = root.openNextFile();
+  }
+  // 2. Configure I2S speaker pins
+  audio.setPinout(I2S_BCLK, I2S_LRCK, I2S_DOUT);
+  audio.setVolume(12); // 0 to 21
+
+  // 3. Spawns the Audio task worker onto Core 0
+  xTaskCreatePinnedToCore(
+      AudioLoopTask, /* Task function. */
+      "AudioTask",   /* Name of task. */
+      10000,         /* Stack size of task (in bytes) */
+      NULL,          /* Parameter of the task */
+      2,             /* Priority of the task */
+      &AudioTask,    /* Task handle to keep track of created task */
+      0              /* Pin task to core 0 */
+  );
+
+  Serial.println("Game Setup Complete. Audio task assigned to Core 0.");
 }
 
 void loop() {
@@ -106,6 +158,23 @@ void loop() {
     fire(CRGB::Green);
   if (blueTriggered)
     fire(CRGB::Blue);
+}
+
+// THIS THREAD RUNS CONTINUOUSLY ON CORE 0
+void AudioLoopTask(void *pvParameters) {
+  for (;;) {
+    // If a game event requests audio, handle the slow file open operations here
+    if (audioTriggered) {
+      audio.connecttoFS(LittleFS, "/sound.wav");
+      audioTriggered = false;
+    }
+
+    audio.loop(); // Keeps feeding I2S DMA buffers smoothly
+
+    // A minor delay yields control back to FreeRTOS so the Core 0 watchdog
+    // doesn't panic
+    vTaskDelay(1 / portTICK_PERIOD_MS);
+  }
 }
 
 // LOGIC: Move targets from right to left
@@ -219,6 +288,7 @@ void fire(CRGB color) {
     greenTriggered = false;
   if (color == CRGB::Blue)
     blueTriggered = false;
+  audioTriggered = true;
 }
 
 void generateTarget() {
