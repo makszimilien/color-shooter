@@ -37,8 +37,7 @@ byte health = 5;
 int score = 0;
 
 // --- VARIABLE DEBOUNCE CONFIGURATION ---
-unsigned long debounceDelay =
-    150; // Adjust this value (in ms) to vary debounce sensitivity
+const unsigned long DEBOUNCE_DELAY_US = 500000;
 volatile unsigned long lastRedTime =
     0; // Tracks last valid trigger time for Red
 volatile unsigned long lastGreenTime =
@@ -65,6 +64,10 @@ AudioOutputI2S *out = nullptr;
 
 TaskHandle_t AudioTask;
 volatile bool audioTriggered = false;
+
+// Spinlock to guarantee Core 0 and Core 1 never touch audio memory at the same
+// time
+portMUX_TYPE audioMux = portMUX_INITIALIZER_UNLOCKED;
 
 // --- FUNCTION PROTOTYPES ---
 void updateTarget();
@@ -144,32 +147,43 @@ void loop() {
     fire(CRGB::Blue);
 }
 
-// --- CORE 0 BACKEND: NO MEMORY LEAKS OR POINTER DELETIONS ---
+// --- CORE 0 BACKEND: MUTEX PROTECTED ---
 void AudioLoopTask(void *pvParameters) {
   for (;;) {
-    if (audioTriggered) {
-      audioTriggered = false; // Reset first to avoid thread collisions
+    bool localTrigger = false;
 
+    // Quick, non-blocking check of the volatile flag using the Mux
+    portENTER_CRITICAL(&audioMux);
+    if (audioTriggered) {
+      audioTriggered = false;
+      localTrigger = true;
+    }
+    portEXIT_CRITICAL(&audioMux);
+
+    if (localTrigger) {
       if (wav->isRunning()) {
         wav->stop();
       }
-
-      // FIXED: Safely reset the stream state and reopen the flash pointer
       file->close();
       file->open(shootingSound, shootingSoundLen);
-
-      // Start playback cleanly
       wav->begin(file, out);
     }
 
-    if (wav->isRunning()) {
+    // Run the audio loop calculation safely
+    bool running = false;
+    portENTER_CRITICAL(&audioMux);
+    running = wav->isRunning();
+    portEXIT_CRITICAL(&audioMux);
+
+    if (running) {
+      // If a brand new trigger happens during wav->loop(), it will exit on the
+      // next loop iteration safely
       if (!wav->loop()) {
         wav->stop();
       }
     } else {
-      // Sleep Core 0 briefly if no audio is actively running to prevent
-      // watchdog resets
-      vTaskDelay(5 / portTICK_PERIOD_MS);
+      // Smooth out execution to keep Core 0 Watchdog happy
+      vTaskDelay(2 / portTICK_PERIOD_MS);
     }
   }
 }
@@ -243,24 +257,24 @@ void updateLeds() {
 
 // --- DEBOUNCED INTERRUPT SERVICE ROUTINES (WITH IRAM_ATTR) ---
 void IRAM_ATTR triggerRed() {
-  unsigned long currentTime = millis();
-  if (currentTime - lastRedTime > debounceDelay) {
+  unsigned long currentTime = esp_timer_get_time();
+  if (currentTime - lastRedTime > DEBOUNCE_DELAY_US) {
     redTriggered = true;
     lastRedTime = currentTime;
   }
 }
 
 void IRAM_ATTR triggerGreen() {
-  unsigned long currentTime = millis();
-  if (currentTime - lastGreenTime > debounceDelay) {
+  unsigned long currentTime = esp_timer_get_time();
+  if (currentTime - lastGreenTime > DEBOUNCE_DELAY_US) {
     greenTriggered = true;
     lastGreenTime = currentTime;
   }
 }
 
 void IRAM_ATTR triggerBlue() {
-  unsigned long currentTime = millis();
-  if (currentTime - lastBlueTime > debounceDelay) {
+  unsigned long currentTime = esp_timer_get_time();
+  if (currentTime - lastBlueTime > DEBOUNCE_DELAY_US) {
     blueTriggered = true;
     lastBlueTime = currentTime;
   }
@@ -285,8 +299,11 @@ void fire(CRGB color) {
     greenTriggered = false;
   if (color == CRGB::Blue)
     blueTriggered = false;
-  // Set flag: Core 0 catches this instantly with zero delay to the game loop
+
+  // Protect the cross-core flag assignment using our hardware spinlock
+  portENTER_CRITICAL(&audioMux);
   audioTriggered = true;
+  portEXIT_CRITICAL(&audioMux);
 }
 
 void generateTarget() {
