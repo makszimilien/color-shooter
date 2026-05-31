@@ -2,7 +2,33 @@
 #define SOUNDS_H
 
 #include <Arduino.h>
-const unsigned char startSound[] PROGMEM = {0x00};
+#include <pgmspace.h>
+
+const unsigned char startSound[] PROGMEM = {
+    // --- 44-BYTE WAV HEADER ---
+    0x52, 0x49,
+    0x46, 0x46, // "RIFF"
+    0x7c, 0x0c,
+    0x00, 0x00, // Total file size minus 8 bytes (3236 bytes)
+    0x57, 0x41,
+    0x56, 0x45, // "WAVE"
+    0x66, 0x6d,
+    0x74, 0x20, // "fmt " chunk
+    0x10, 0x00,
+    0x00, 0x00, // Size of fmt chunk (16 bytes)
+    0x01, 0x00, // Audio format (1 = PCM uncompressed)
+    0x01, 0x00, // Number of channels (1 = Mono)
+    0x80, 0x3e,
+    0x00, 0x00, // Sample rate (16000 Hz)
+    0x80, 0x3e,
+    0x00, 0x00, // Byte rate (Sample Rate * Channels * BitsPerSample/8)
+    0x01, 0x00, // Block align (Channels * BitsPerSample/8)
+    0x08, 0x00, // Bits per sample (8 bits)
+    0x64, 0x61,
+    0x74, 0x61, // "data" chunk header
+    0x40, 0x0c,
+    0x00, 0x00, // Data chunk size (3200 bytes of audio samples)
+};
 unsigned int startSoundLen = sizeof(startSound);
 
 const unsigned char shootingSound[] PROGMEM = {

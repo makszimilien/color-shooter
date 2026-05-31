@@ -57,6 +57,16 @@ object bullets[] = {
 
 CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
 
+// --- NEW: UNIVERSAL AUDIO REQUEST STRUCTURE ---
+struct AudioRequest {
+  const unsigned char *sampleArray; // Pointer to any sound PROGMEM array
+  uint32_t sampleLength;            // Size of that array
+  volatile bool pending;            // Flag indicating a new sound needs to play
+};
+
+// Global instance of our audio tracking structure
+volatile AudioRequest nextAudio = {nullptr, 0, false};
+
 // --- AUDIO OBJECT POINTERS ---
 AudioGeneratorWAV *wav = nullptr;
 AudioFileSourcePROGMEM *file = nullptr;
@@ -80,6 +90,8 @@ void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
 void AudioLoopTask(void *pvParameters);
+void playSound(const unsigned char *soundArray,
+               uint32_t soundLen); // Universal trigger function
 
 // --- TIMING ENGINE (TickTwo) ---
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
@@ -121,7 +133,7 @@ void setup() {
   out = new AudioOutputI2S();
   out->SetPinout(I2S_BCLK, I2S_LRCK, I2S_DOUT);
 
-  file = new AudioFileSourcePROGMEM(shootingSound, shootingSoundLen);
+  file = new AudioFileSourcePROGMEM(nullptr, 0);
   wav = new AudioGeneratorWAV();
 
   // Pin the loop background engine to Core 0
@@ -130,6 +142,7 @@ void setup() {
 
   Serial.println(
       "System initialized safely. Static memory architecture active.");
+  playSound(startSound, startSoundLen);
 }
 
 void loop() {
@@ -147,42 +160,55 @@ void loop() {
     fire(CRGB::Blue);
 }
 
-// --- CORE 0 BACKEND: MUTEX PROTECTED ---
+// --- UNIVERSAL TRIGGER FUNCTION (Call this anywhere on Core 1) ---
+void playSound(const unsigned char *soundArray, uint32_t soundLen) {
+  portENTER_CRITICAL(&audioMux);
+  nextAudio.sampleArray = soundArray;
+  nextAudio.sampleLength = soundLen;
+  nextAudio.pending = true;
+  portEXIT_CRITICAL(&audioMux);
+}
+
+// --- CORE 0 BACKEND ENGINE (Generalized) ---
 void AudioLoopTask(void *pvParameters) {
+  // Local copies to handle playback safely on Core 0
+  const unsigned char *currentTrack = nullptr;
+  uint32_t currentLen = 0;
+
   for (;;) {
     bool localTrigger = false;
 
-    // Quick, non-blocking check of the volatile flag using the Mux
+    // Critical section only to read and copy shared structure pointers
     portENTER_CRITICAL(&audioMux);
-    if (audioTriggered) {
-      audioTriggered = false;
+    if (nextAudio.pending) {
+      currentTrack = nextAudio.sampleArray;
+      currentLen = nextAudio.sampleLength;
+      nextAudio.pending = false; // Reset request flag
       localTrigger = true;
     }
     portEXIT_CRITICAL(&audioMux);
 
-    if (localTrigger) {
+    if (localTrigger && currentTrack != nullptr) {
       if (wav->isRunning()) {
         wav->stop();
       }
       file->close();
-      file->open(shootingSound, shootingSoundLen);
+
+      // Open the dynamic tracking array passed from Core 1
+      file->open(currentTrack, currentLen);
       wav->begin(file, out);
     }
 
-    // Run the audio loop calculation safely
     bool running = false;
     portENTER_CRITICAL(&audioMux);
     running = wav->isRunning();
     portEXIT_CRITICAL(&audioMux);
 
     if (running) {
-      // If a brand new trigger happens during wav->loop(), it will exit on the
-      // next loop iteration safely
       if (!wav->loop()) {
         wav->stop();
       }
     } else {
-      // Smooth out execution to keep Core 0 Watchdog happy
       vTaskDelay(2 / portTICK_PERIOD_MS);
     }
   }
@@ -300,10 +326,8 @@ void fire(CRGB color) {
   if (color == CRGB::Blue)
     blueTriggered = false;
 
-  // Protect the cross-core flag assignment using our hardware spinlock
-  portENTER_CRITICAL(&audioMux);
-  audioTriggered = true;
-  portEXIT_CRITICAL(&audioMux);
+  // PASS ANY ARRAY ROUTED FROM "sounds.h" DYNAMICALLY HERE
+  playSound(shootingSound, shootingSoundLen);
 }
 
 void generateTarget() {
