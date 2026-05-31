@@ -7,9 +7,9 @@
 #include "AudioGeneratorWAV.h"
 #include "AudioOutputI2S.h"
 #include "sounds.h"
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
 #include <TickTwo.h>
+#include <U8g2lib.h>
+#include <Wire.h>
 
 #define COLOR_ORDER GRB // Color sequence config for WS2812B LED strip
 
@@ -26,16 +26,8 @@ const byte I2S_BCLK = 26;
 const byte I2S_DOUT = 33;
 
 // SSD1306 I2C definitions
-#define I2C_SDA 21
-#define I2C_SCL 22
-#define SCREEN_WIDTH 128 // OLED display width, in pixels
-#define SCREEN_HEIGHT 64 // OLED display height, in pixels
-
-// Declaration for an SSD1306 display connected to I2C (SDA, SCL pins)
-// The parameter -1 indicates that the OLED doesn't have a shared reset pin
-#define OLED_RESET -1
-#define SCREEN_ADDRESS                                                         \
-  0x3C /// 0x3C is common for 128x64, try 0x3D if it doesn't work
+const byte I2C_SDA = 21;
+const byte I2C_SCL = 22;
 
 // --- DATA STRUCTURES ---
 struct object {
@@ -96,8 +88,9 @@ TaskHandle_t AudioTask;
 // Mutex spinlock to prevent concurrent resource access across Core 0 and Core 1
 portMUX_TYPE audioMux = portMUX_INITIALIZER_UNLOCKED;
 
-// Defining the display
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+// Display
+// Constructor for an SH1106 128x64 display over Hardware I2C
+U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/U8X8_PIN_NONE);
 
 // --- FUNCTION PROTOTYPES ---
 void updateTarget();
@@ -176,25 +169,22 @@ void setup() {
 
   // Slow down the clock for stability
   Wire.setClock(100000);
-  // SSD1306_SWITCHCAPVCC = generate display voltage from 3.3V internally
-  if (!display.begin(SSD1306_EXTERNALVCC, SCREEN_ADDRESS)) {
-    Serial.println(F("SSD1306 allocation failed. Checking wiring..."));
-    for (;;)
-      ; // Don't proceed, loop forever
-  }
-  Serial.println(F("SSD1306 initialized successfully!"));
 
-  // Clear the library's buffer (it starts with an Adafruit splash screen)
-  display.clearDisplay();
+  Serial.println(F("Initializing SH1106 Display..."));
+  u8g2.begin();
 
-  // Draw static layout text
-  display.setTextSize(1);              // Normal 1:1 pixel scale
-  display.setTextColor(SSD1306_WHITE); // Draw white text
-  display.setCursor(0, 0);             // Start at top-left corner
-  display.println(F("ESP32 + PlatformIO"));
+  // Test pattern to see if memory maps correctly
+  u8g2.clearBuffer(); // Clear internal memory buffer
 
-  display.display(); // Push everything drawn above to the actual screen
-  delay(2000);
+  u8g2.setFont(u8g2_font_6x10_tf); // Choose a clear, lightweight system font
+  u8g2.drawStr(0, 12, "SH1106 Mode Active!");
+  u8g2.drawStr(0, 28, "ESP32 + PlatformIO");
+
+  // Draw a frame box around the border edges to verify layout scaling
+  u8g2.drawFrame(0, 0, 128, 64);
+
+  u8g2.sendBuffer(); // Push data from RAM to physical display
+  Serial.println(F("Display refresh complete."));
 }
 
 void loop() {
