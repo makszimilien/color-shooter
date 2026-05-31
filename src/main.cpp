@@ -1,9 +1,14 @@
+// 1. Core Arduino framework first
+#include <Arduino.h>
+// 2. FastLED MUST come before the display/audio libraries
+#include <FastLED.h>
+// 3. Everything else
 #include "AudioFileSourcePROGMEM.h"
 #include "AudioGeneratorWAV.h"
 #include "AudioOutputI2S.h"
 #include "sounds.h"
-#include <Arduino.h>
-#include <FastLED.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 #include <TickTwo.h>
 
 #define COLOR_ORDER GRB // Color sequence config for WS2812B LED strip
@@ -19,6 +24,18 @@ const byte NUM_LEDS = 20;  // Total length of physical LED strip
 const byte I2S_LRCK = 25;
 const byte I2S_BCLK = 26;
 const byte I2S_DOUT = 33;
+
+// SSD1306 I2C definitions
+#define I2C_SDA 21
+#define I2C_SCL 22
+#define SCREEN_WIDTH 128 // OLED display width, in pixels
+#define SCREEN_HEIGHT 64 // OLED display height, in pixels
+
+// Declaration for an SSD1306 display connected to I2C (SDA, SCL pins)
+// The parameter -1 indicates that the OLED doesn't have a shared reset pin
+#define OLED_RESET -1
+#define SCREEN_ADDRESS                                                         \
+  0x3C /// 0x3C is common for 128x64, try 0x3D if it doesn't work
 
 // --- DATA STRUCTURES ---
 struct object {
@@ -78,6 +95,9 @@ TaskHandle_t AudioTask;
 
 // Mutex spinlock to prevent concurrent resource access across Core 0 and Core 1
 portMUX_TYPE audioMux = portMUX_INITIALIZER_UNLOCKED;
+
+// Defining the display
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 // --- FUNCTION PROTOTYPES ---
 void updateTarget();
@@ -144,6 +164,37 @@ void setup() {
   Serial.println(
       "System initialized safely. Static memory architecture active.");
   playSound(startSound, startSoundLen);
+
+  // Set up display
+  // Initialize the I2C bus with your explicit pins BEFORE calling display.begin
+  bool i2c_initialized = Wire.begin(I2C_SDA, I2C_SCL);
+  if (!i2c_initialized) {
+    Serial.println(F("Failed to initialize I2C bus pins!"));
+    for (;;)
+      ;
+  }
+
+  // Slow down the clock for stability
+  Wire.setClock(100000);
+  // SSD1306_SWITCHCAPVCC = generate display voltage from 3.3V internally
+  if (!display.begin(SSD1306_EXTERNALVCC, SCREEN_ADDRESS)) {
+    Serial.println(F("SSD1306 allocation failed. Checking wiring..."));
+    for (;;)
+      ; // Don't proceed, loop forever
+  }
+  Serial.println(F("SSD1306 initialized successfully!"));
+
+  // Clear the library's buffer (it starts with an Adafruit splash screen)
+  display.clearDisplay();
+
+  // Draw static layout text
+  display.setTextSize(1);              // Normal 1:1 pixel scale
+  display.setTextColor(SSD1306_WHITE); // Draw white text
+  display.setCursor(0, 0);             // Start at top-left corner
+  display.println(F("ESP32 + PlatformIO"));
+
+  display.display(); // Push everything drawn above to the actual screen
+  delay(2000);
 }
 
 void loop() {
