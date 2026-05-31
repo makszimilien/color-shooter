@@ -6,16 +6,16 @@
 #include <FastLED.h>
 #include <TickTwo.h>
 
-#define COLOR_ORDER GRB // Standard color sequence for most WS2812B strips
+#define COLOR_ORDER GRB // Color sequence config for WS2812B LED strip
 
-// --- HARDWARE CONFIGURATION (ESP32 SPECIFIC) ---
-const byte DATA_PIN = 13;
-const byte RED_PIN = 5;
-const byte GREEN_PIN = 18;
-const byte BLUE_PIN = 19;
-const byte NUM_LEDS = 20;
+// --- HARDWARE CONFIGURATION (ESP32) ---
+const byte DATA_PIN = 13;  // WS2812B Data Pin
+const byte RED_PIN = 5;    // Red button input pin
+const byte GREEN_PIN = 18; // Green button input pin
+const byte BLUE_PIN = 19;  // Blue button input pin
+const byte NUM_LEDS = 20;  // Total length of physical LED strip
 
-// Define I2S pins for MAX98357A
+// MAX98357A I2S Pin definitions
 const byte I2S_LRCK = 25;
 const byte I2S_BCLK = 26;
 const byte I2S_DOUT = 33;
@@ -24,10 +24,10 @@ const byte I2S_DOUT = 33;
 struct object {
   int position;
   CRGB color;
-  bool active; // Used to track if the object should be processed/drawn
+  bool active; // Flags whether the entity should update and render
 };
 
-// --- GAME OBJECTS ---
+// --- GAME OBJECTS & STATE ---
 const byte NUM_TARGETS = 4;
 const byte NUM_BULLETS = 3;
 volatile bool redTriggered = false;
@@ -36,107 +36,108 @@ volatile bool blueTriggered = false;
 byte health = 5;
 int score = 0;
 
-// --- VARIABLE DEBOUNCE CONFIGURATION ---
-const unsigned long DEBOUNCE_DELAY_US = 500000;
+// --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
+const unsigned long DEBOUNCE_DELAY_US = 500000; // 500ms debounce window
 volatile unsigned long lastRedTime =
-    0; // Tracks last valid trigger time for Red
+    0; // Stores last execution timestamp for Red ISR
 volatile unsigned long lastGreenTime =
-    0; // Tracks last valid trigger time for Green
+    0; // Stores last execution timestamp for Green ISR
 volatile unsigned long lastBlueTime =
-    0; // Tracks last valid trigger time for Blue
+    0; // Stores last execution timestamp for Blue ISR
 
-// Targets are staggered so they "enter" the 0-19 strip range one by one
+// Target array initialization (Spawning buffers positioned outside active 0-19
+// rendering zone)
 object targets[] = {{20, CRGB::Red, true},
                     {22, CRGB::Red, true},
                     {24, CRGB::Red, true},
                     {26, CRGB::Red, true}};
 
-// Bullets are initialized as inactive and black
+// Bullet pool initialization
 object bullets[] = {
     {0, CRGB::Black, false}, {0, CRGB::Black, false}, {0, CRGB::Black, false}};
 
-CRGB leds[NUM_LEDS]; // The memory buffer for the physical LEDs
+CRGB leds[NUM_LEDS]; // FastLED frame buffer
 
-// --- NEW: UNIVERSAL AUDIO REQUEST STRUCTURE ---
+// --- AUDIO MULTICORE CONTROL STRUCTURE ---
 struct AudioRequest {
-  const unsigned char *sampleArray; // Pointer to any sound PROGMEM array
-  uint32_t sampleLength;            // Size of that array
-  volatile bool pending;            // Flag indicating a new sound needs to play
+  const unsigned char
+      *sampleArray;      // Pointer to target audio payload in PROGMEM
+  uint32_t sampleLength; // Byte size of the payload array
+  volatile bool pending; // Flag notifying Core 0 that a new sound is requested
 };
 
-// Global instance of our audio tracking structure
+// Shared audio command pipeline instance
 volatile AudioRequest nextAudio = {nullptr, 0, false};
 
-// --- AUDIO OBJECT POINTERS ---
+// --- ESP32-AUDIO-I2S OBJECT POINTERS ---
 AudioGeneratorWAV *wav = nullptr;
 AudioFileSourcePROGMEM *file = nullptr;
 AudioOutputI2S *out = nullptr;
 
 TaskHandle_t AudioTask;
-volatile bool audioTriggered = false;
 
-// Spinlock to guarantee Core 0 and Core 1 never touch audio memory at the same
-// time
+// Mutex spinlock to prevent concurrent resource access across Core 0 and Core 1
 portMUX_TYPE audioMux = portMUX_INITIALIZER_UNLOCKED;
 
 // --- FUNCTION PROTOTYPES ---
 void updateTarget();
 void updateBullet();
 void updateLeds();
-void IRAM_ATTR triggerRed();   // Added IRAM_ATTR attribute
-void IRAM_ATTR triggerGreen(); // Added IRAM_ATTR attribute
-void IRAM_ATTR triggerBlue();  // Added IRAM_ATTR attribute
+void IRAM_ATTR triggerRed();
+void IRAM_ATTR triggerGreen();
+void IRAM_ATTR triggerBlue();
 void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
 void AudioLoopTask(void *pvParameters);
-void playSound(const unsigned char *soundArray,
-               uint32_t soundLen); // Universal trigger function
+void playSound(const unsigned char *soundArray, uint32_t soundLen);
 
-// --- TIMING ENGINE (TickTwo) ---
+// --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
 TickTwo bulletTicker(updateBullet, 50, 0, MILLIS);
 TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
 TickTwo targetGeneratorTicker(generateTarget, 1000, 0, MILLIS);
 
 void setup() {
-  Serial.begin(115200); // Upgraded baud rate for ESP32
+  Serial.begin(115200);
   delay(500);
 
-  // Configure buttons with internal pullup; triggers ISR when pressed
-  // Note: INPUT_PULLUP is usually safer for buttons wired directly to GND
+  // Configure input buttons with internal pullups to hold lines HIGH until
+  // pressed
   pinMode(RED_PIN, INPUT_PULLUP);
   pinMode(GREEN_PIN, INPUT_PULLUP);
   pinMode(BLUE_PIN, INPUT_PULLUP);
 
-  // ESP32 maps interrupts directly to GPIO pins without digitalPinToInterrupt
-  // Changed to FALLING assuming buttons connect pin to GND when pressed
+  // Attach interrupts targeting falling edge transitions (GND connection on
+  // press)
   attachInterrupt(RED_PIN, triggerRed, FALLING);
   attachInterrupt(GREEN_PIN, triggerGreen, FALLING);
   attachInterrupt(BLUE_PIN, triggerBlue, FALLING);
 
-  // Initialize FastLED library
+  // Initialize FastLED hardware driver configuration
   FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
   FastLED.setBrightness(64);
 
-  // Start all asynchronous timers
+  // Start asynchronous scheduler tickers
   targetTicker.start();
   bulletTicker.start();
   ledTicker.start();
   targetGeneratorTicker.start();
 
+  // Randomize initial target color properties
   for (int i = 0; i < NUM_TARGETS; i++) {
     targets[i].color = randomTargetColor();
   }
-  // FIXED: Build the audio pipeline once at startup. No runtime heap
-  // modifications!
+
+  // Instantiate persistent, static audio architecture structures at startup
   out = new AudioOutputI2S();
   out->SetPinout(I2S_BCLK, I2S_LRCK, I2S_DOUT);
 
   file = new AudioFileSourcePROGMEM(nullptr, 0);
   wav = new AudioGeneratorWAV();
 
-  // Pin the loop background engine to Core 0
+  // Allocate and spin up the background audio loop task locked entirely to Core
+  // 0
   xTaskCreatePinnedToCore(AudioLoopTask, "AudioTask", 4096, NULL, 3, &AudioTask,
                           0);
 
@@ -146,12 +147,13 @@ void setup() {
 }
 
 void loop() {
-  // Update tickers
+  // Service the scheduler to evaluate task execution timing
   targetTicker.update();
   bulletTicker.update();
   ledTicker.update();
   targetGeneratorTicker.update();
 
+  // Process deferred button interactions flagged by hardware ISRs
   if (redTriggered)
     fire(CRGB::Red);
   if (greenTriggered)
@@ -160,7 +162,7 @@ void loop() {
     fire(CRGB::Blue);
 }
 
-// --- UNIVERSAL TRIGGER FUNCTION (Call this anywhere on Core 1) ---
+// --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
 void playSound(const unsigned char *soundArray, uint32_t soundLen) {
   portENTER_CRITICAL(&audioMux);
   nextAudio.sampleArray = soundArray;
@@ -169,32 +171,35 @@ void playSound(const unsigned char *soundArray, uint32_t soundLen) {
   portEXIT_CRITICAL(&audioMux);
 }
 
-// --- CORE 0 BACKEND ENGINE (Generalized) ---
+// --- CORE 0 AUDIO TASK RUNTIME ---
 void AudioLoopTask(void *pvParameters) {
-  // Local copies to handle playback safely on Core 0
+  // Thread-local references tracking active track context within Core 0
+  // execution loop
   const unsigned char *currentTrack = nullptr;
   uint32_t currentLen = 0;
 
   for (;;) {
     bool localTrigger = false;
 
-    // Critical section only to read and copy shared structure pointers
+    // Enter critical section briefly to extract safely from shared multicore
+    // variables
     portENTER_CRITICAL(&audioMux);
     if (nextAudio.pending) {
       currentTrack = nextAudio.sampleArray;
       currentLen = nextAudio.sampleLength;
-      nextAudio.pending = false; // Reset request flag
+      nextAudio.pending = false; // Acknowledge dynamic request
       localTrigger = true;
     }
     portEXIT_CRITICAL(&audioMux);
 
+    // Swap audio pipeline assets smoothly when a new trigger registers
     if (localTrigger && currentTrack != nullptr) {
       if (wav->isRunning()) {
         wav->stop();
       }
       file->close();
 
-      // Open the dynamic tracking array passed from Core 1
+      // Open memory block reference received via data structure dispatch
       file->open(currentTrack, currentLen);
       wav->begin(file, out);
     }
@@ -204,39 +209,49 @@ void AudioLoopTask(void *pvParameters) {
     running = wav->isRunning();
     portEXIT_CRITICAL(&audioMux);
 
+    // Yield control loops cleanly when decoding audio or waiting idle
     if (running) {
       if (!wav->loop()) {
         wav->stop();
       }
     } else {
-      vTaskDelay(2 / portTICK_PERIOD_MS);
+      vTaskDelay(
+          2 /
+          portTICK_PERIOD_MS); // Guard watchdog triggers and lower CPU overhead
     }
   }
 }
 
-// LOGIC: Move targets from right to left
+// GAMEPLAY MECHANIC: Advance active targets towards the player baseline (index
+// 0)
 void updateTarget() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active == true) {
       if (targets[i].position > 0)
-        targets[i].position--; // Move left
+        targets[i].position--;
       else {
-        targets[i].active = false;
+        targets[i].active = false; // Flag objective missed or processed
       }
     }
   }
 }
 
-// LOGIC: Move active bullets from left to right
+// GAMEPLAY MECHANIC: Advance project bullets up the array indices and evaluate
+// collision events
 void updateBullet() {
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].active == true && bullets[i].position > 0 &&
         bullets[i].position < NUM_LEDS) {
 
+      // Optimize check: Only process deep tracking matching logic if target LED
+      // element is occupied
       if (leds[bullets[i].position] != CRGB::Black) {
         for (int j = 0; j < NUM_TARGETS; j++) {
+          // Check current position index or adjacent cell for reliable
+          // fast-moving overlap checks
           if (targets[j].position == bullets[i].position ||
               targets[j].position == bullets[i].position - 1) {
+            // Verify structural color criteria matching rules
             if (targets[j].color == bullets[i].color) {
               targets[j].active = false;
               targets[j].color = CRGB::Black;
@@ -244,30 +259,34 @@ void updateBullet() {
               bullets[i].position = 0;
               bullets[i].active = false;
             } else {
+              // Terminate bullet entity if color check comparison resolves
+              // false
               bullets[i].position = 0;
               bullets[i].active = false;
             }
           }
         }
       }
-      bullets[i].position++; // Move
+      bullets[i].position++;
     } else {
       bullets[i].active = false;
     }
   }
 }
 
+// RENDERING PIPELINE: Flatten entity properties down to final structural layout
+// buffer array
 void updateLeds() {
   FastLED.clear();
 
-  // 1. DRAW TARGETS
+  // 1. Draw Target Layer
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active && targets[i].position > 0 &&
         targets[i].position < NUM_LEDS)
       leds[targets[i].position] = targets[i].color;
   }
 
-  // 2. DRAW BULLETS
+  // 2. Draw Bullet Layer
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].active && bullets[i].position > 0 &&
         bullets[i].position < NUM_LEDS) {
@@ -275,15 +294,16 @@ void updateLeds() {
     }
   }
 
-  // PLAYER INDICATOR
+  // 3. Render Static Player Unit Base Reference Element
   leds[0] = CRGB::White;
 
   FastLED.show();
 }
 
-// --- DEBOUNCED INTERRUPT SERVICE ROUTINES (WITH IRAM_ATTR) ---
+// --- INTERRUPT SERVICE ROUTINES (Cached via IRAM_ATTR for maximum execution
+// speed) ---
 void IRAM_ATTR triggerRed() {
-  unsigned long currentTime = esp_timer_get_time();
+  unsigned long currentTime = esp_timer_get_time(); // Microseconds timestamp
   if (currentTime - lastRedTime > DEBOUNCE_DELAY_US) {
     redTriggered = true;
     lastRedTime = currentTime;
@@ -306,6 +326,7 @@ void IRAM_ATTR triggerBlue() {
   }
 }
 
+// ACTION LOGIC: Consume and allocate a bullet from the object pool
 void fire(CRGB color) {
   int i = 0;
   bool found = false;
@@ -319,6 +340,8 @@ void fire(CRGB color) {
     }
     i++;
   }
+
+  // Clear the loop flags processing the trigger events
   if (color == CRGB::Red)
     redTriggered = false;
   if (color == CRGB::Green)
@@ -326,24 +349,28 @@ void fire(CRGB color) {
   if (color == CRGB::Blue)
     blueTriggered = false;
 
-  // PASS ANY ARRAY ROUTED FROM "sounds.h" DYNAMICALLY HERE
+  // Dispatch play request for sound assets compiled in "sounds.h"
   playSound(shootingSound, shootingSoundLen);
 }
 
+// GENERATOR MECHANIC: Recycle and reset an inactive target node
 void generateTarget() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (!targets[i].active) {
-      targets[i].position = NUM_LEDS + 2;
+      targets[i].position =
+          NUM_LEDS + 2; // Position outside rendering screen window limits
       targets[i].color = randomTargetColor();
       targets[i].active = true;
-      break;
+      break; // Allocate only one per pass invocation
     }
   }
 }
 
+// HELPER: Generate a game-color state asset using the hardware RNG engine
 CRGB randomTargetColor() {
   CRGB colors[] = {CRGB::Red, CRGB::Green, CRGB::Blue};
-  // Use ESP32 true hardware random generator instead of pseudo-random random()
+  // Leverage internal hardware cryptographic noise layer generator instead of
+  // pseudo-random algorithms
   uint32_t r = esp_random() % 3;
   return colors[r];
 }
