@@ -1,5 +1,21 @@
 // 1. Core Arduino framework first
 #include <Arduino.h>
+
+// --- SK6812 MULTI-CHANNEL ADAPTER ---
+// Place this BEFORE FastLED to set up the 4-byte footprint
+struct CRGBW {
+  union {
+    struct {
+      uint8_t g;
+      uint8_t r;
+      uint8_t b;
+      uint8_t w;
+    };
+    uint8_t raw[4];
+  };
+};
+
+#define FASTLED_RMT_BUILTIN_DRIVER 1
 // 2. FastLED MUST come before the display/audio libraries
 #include <FastLED.h>
 // 3. Everything else
@@ -18,7 +34,7 @@ const byte DATA_PIN = 13;  // WS2812B Data Pin
 const byte RED_PIN = 5;    // Red button input pin
 const byte GREEN_PIN = 18; // Green button input pin
 const byte BLUE_PIN = 19;  // Blue button input pin
-const byte NUM_LEDS = 20;  // Total length of physical LED strip
+const byte NUM_LEDS = 71;  // Total length of physical LED strip
 
 // MAX98357A I2S Pin definitions
 const byte I2S_LRCK = 25;
@@ -65,7 +81,7 @@ object targets[] = {{20, CRGB::Red, true},
 object bullets[] = {
     {0, CRGB::Black, false}, {0, CRGB::Black, false}, {0, CRGB::Black, false}};
 
-CRGB leds[NUM_LEDS]; // FastLED frame buffer
+CRGBW leds[NUM_LEDS]; // FastLED frame buffer
 
 // --- AUDIO MULTICORE CONTROL STRUCTURE ---
 struct AudioRequest {
@@ -128,7 +144,7 @@ void setup() {
   attachInterrupt(BLUE_PIN, triggerBlue, FALLING);
 
   // Initialize FastLED hardware driver configuration
-  FastLED.addLeds<NEOPIXEL, DATA_PIN>(leds, NUM_LEDS);
+  FastLED.addLeds<WS2812B, DATA_PIN, RGB>((CRGB *)&leds[0], (NUM_LEDS * 4) / 3);
   FastLED.setBrightness(64);
 
   // Start asynchronous scheduler tickers
@@ -286,7 +302,9 @@ void updateBullet() {
 
       // Optimize check: Only process deep tracking matching logic if target LED
       // element is occupied
-      if (leds[bullets[i].position] != CRGB::Black) {
+      if (leds[bullets[i].position].r != 0 ||
+          leds[bullets[i].position].g != 0 ||
+          leds[bullets[i].position].b != 0) {
         for (int j = 0; j < NUM_TARGETS; j++) {
           // Check current position index or adjacent cell for reliable
           // fast-moving overlap checks
@@ -318,25 +336,35 @@ void updateBullet() {
 // RENDERING PIPELINE: Flatten entity properties down to final structural layout
 // buffer array
 void updateLeds() {
-  FastLED.clear();
+  // Clear layout by wiping all channels, including our custom white channel
+  // bytes
+  memset(leds, 0, sizeof(leds));
 
   // 1. Draw Target Layer
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active && targets[i].position > 0 &&
-        targets[i].position < NUM_LEDS)
-      leds[targets[i].position] = targets[i].color;
+        targets[i].position < NUM_LEDS) {
+      leds[targets[i].position].r = targets[i].color.r;
+      leds[targets[i].position].g = targets[i].color.g;
+      leds[targets[i].position].b = targets[i].color.b;
+    }
   }
 
   // 2. Draw Bullet Layer
   for (int i = 0; i < NUM_BULLETS; i++) {
     if (bullets[i].active && bullets[i].position > 0 &&
         bullets[i].position < NUM_LEDS) {
-      leds[bullets[i].position] = bullets[i].color;
+      leds[bullets[i].position].r = bullets[i].color.r;
+      leds[bullets[i].position].g = bullets[i].color.g;
+      leds[bullets[i].position].b = bullets[i].color.b;
     }
   }
 
-  // 3. Render Static Player Unit Base Reference Element
-  leds[0] = CRGB::White;
+  // 3. Render Player Unit Base via the SK6812's Native Dedicated White chip!
+  leds[0].r = 0;
+  leds[0].g = 0;
+  leds[0].b = 0;
+  leds[0].w = 255; // Crisp, true-white channel baseline
 
   FastLED.show();
 }
