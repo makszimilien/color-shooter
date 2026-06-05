@@ -322,6 +322,7 @@ void updateBullet() {
               // false
               bullets[i].position = 0;
               bullets[i].active = false;
+              targets[j].color = randomTargetColor();
             }
           }
         }
