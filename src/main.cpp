@@ -72,10 +72,10 @@ volatile unsigned long lastBlueTime =
 
 // Target array initialization (Spawning buffers positioned outside active 0-19
 // rendering zone)
-object targets[] = {{20, CRGB::Red, true},
-                    {22, CRGB::Red, true},
-                    {24, CRGB::Red, true},
-                    {26, CRGB::Red, true}};
+object targets[] = {{NUM_LEDS, CRGB::Red, true},
+                    {NUM_LEDS + 2, CRGB::Red, true},
+                    {NUM_LEDS + 4, CRGB::Red, true},
+                    {NUM_LEDS + 6, CRGB::Red, true}};
 
 // Bullet pool initialization
 object bullets[] = {
@@ -406,6 +406,7 @@ void fire(CRGB color) {
       bullets[i].color = color;
       bullets[i].active = true;
       found = true;
+      playSound(shootingSound, shootingSoundLen);
     }
     i++;
   }
@@ -417,9 +418,6 @@ void fire(CRGB color) {
     greenTriggered = false;
   if (color == CRGB::Blue)
     blueTriggered = false;
-
-  // Dispatch play request for sound assets compiled in "sounds.h"
-  playSound(shootingSound, shootingSoundLen);
 }
 
 // GENERATOR MECHANIC: Recycle and reset an inactive target node
