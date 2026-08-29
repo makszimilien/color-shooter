@@ -118,12 +118,16 @@ void generateTarget();
 CRGB randomTargetColor();
 void AudioLoopTask(void *pvParameters);
 void playSound(const unsigned char *soundArray, uint32_t soundLen);
+void setTargetSpeed(uint16_t divider);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
-TickTwo targetTicker(updateTarget, 400, 0, MILLIS);
+const uint32_t BASE_INTERVAL_MS = 20;
+uint16_t speedDivider = 10;
+
+TickTwo targetTicker(updateTarget, BASE_INTERVAL_MS, 0, MILLIS);
 TickTwo bulletTicker(updateBullet, 50, 0, MILLIS);
 TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
-TickTwo targetGeneratorTicker(generateTarget, 1000, 0, MILLIS);
+TickTwo targetGeneratorTicker(generateTarget, 400, 0, MILLIS);
 
 void setup() {
   Serial.begin(115200);
@@ -225,6 +229,24 @@ void loop() {
     fire(CRGB::Green);
   if (blueTriggered)
     fire(CRGB::Blue);
+
+  // Example: Slow down the ticker after 10 seconds runtime
+  setTargetSpeed(10);
+  if (millis() > 2000) {
+    setTargetSpeed(8);
+  }
+  if (millis() > 4000) {
+    setTargetSpeed(6);
+  }
+  if (millis() > 6000) {
+    setTargetSpeed(4);
+  }
+  if (millis() > 8000) {
+    setTargetSpeed(2);
+  }
+  if (millis() > 10000) {
+    setTargetSpeed(1);
+  }
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
@@ -449,4 +471,15 @@ CRGB randomTargetColor() {
   // pseudo-random algorithms
   uint32_t r = esp_random() % 3;
   return colors[r];
+}
+
+// Adjusts runtime execution rate via frequency divider
+void setTargetSpeed(uint16_t divider) {
+  if (divider == 0)
+    return; // Prevent divide-by-zero
+
+  speedDivider = divider;
+  uint32_t targetInterval = BASE_INTERVAL_MS * speedDivider;
+
+  targetTicker.interval(targetInterval);
 }
