@@ -204,12 +204,14 @@ void setup() {
   // Test pattern to see if memory maps correctly
   u8g2.clearBuffer(); // Clear internal memory buffer
 
-  u8g2.setFont(u8g2_font_6x10_tf); // Choose a clear, lightweight system font
-  u8g2.drawStr(0, 12, "SH1106 Mode Active!");
-  u8g2.drawStr(0, 28, "ESP32 + PlatformIO");
+  // u8g2.setFont(u8g2_font_6x10_tf); // Choose a clear, lightweight system font
+  // u8g2.drawStr(0, 12, "SH1106 Mode Active!");
+  // u8g2.drawStr(0, 28, "ESP32 + PlatformIO");
 
-  // Draw a frame box around the border edges to verify layout scaling
+  // // Draw a frame box around the border edges to verify layout scaling
   u8g2.drawFrame(0, 0, 128, 64);
+
+  u8g2.drawXBMP(0, 0, 128, 64, brumi);
 
   u8g2.sendBuffer(); // Push data from RAM to physical display
   Serial.println("Display refresh complete.");
