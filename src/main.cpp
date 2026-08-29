@@ -26,6 +26,7 @@ struct CRGBW {
 #include <TickTwo.h>
 #include <U8g2lib.h>
 #include <Wire.h>
+#include <vector>
 
 #define COLOR_ORDER GRB // Color sequence config for SK6812 LED strip
 
@@ -53,8 +54,8 @@ struct object {
 };
 
 // --- GAME OBJECTS & STATE ---
-const byte NUM_TARGETS = 6;
-const byte NUM_BULLETS = 4;
+const byte NUM_TARGETS = 10;
+const byte NUM_BULLETS = 10;
 volatile bool redTriggered = false;
 volatile bool greenTriggered = false;
 volatile bool blueTriggered = false;
@@ -70,18 +71,11 @@ volatile unsigned long lastGreenTime =
 volatile unsigned long lastBlueTime =
     0; // Stores last execution timestamp for Blue ISR
 
-// Target array initialization (Spawning buffers positioned outside active
-// rendering zone)
-object targets[] = {
-    {NUM_LEDS, CRGB::Red, true},     {NUM_LEDS + 2, CRGB::Red, true},
-    {NUM_LEDS + 4, CRGB::Red, true}, {NUM_LEDS + 6, CRGB::Red, true},
-    {NUM_LEDS + 8, CRGB::Red, true}, {NUM_LEDS + 10, CRGB::Red, true}};
+// Target array initialization
+object targets[NUM_TARGETS];
 
 // Bullet pool initialization
-object bullets[] = {{0, CRGB::Black, false},
-                    {0, CRGB::Black, false},
-                    {0, CRGB::Black, false},
-                    {0, CRGB::Black, false}};
+object bullets[NUM_BULLETS];
 
 CRGBW leds[NUM_LEDS]; // FastLED frame buffer
 
@@ -162,9 +156,14 @@ void setup() {
   ledTicker.start();
   targetGeneratorTicker.start();
 
-  // Randomize initial target color properties
-  for (int i = 0; i < NUM_TARGETS; i++) {
-    targets[i].color = randomTargetColor();
+  // Populate targets dynamically
+  for (byte i = 0; i < NUM_TARGETS; i++) {
+    targets[i] = {NUM_LEDS + (i * 2), randomTargetColor(), true};
+  }
+
+  // Populate bullets dynamically
+  for (byte i = 0; i < NUM_BULLETS; i++) {
+    bullets[i] = {0, CRGB::Black, false};
   }
 
   // Instantiate persistent, static audio architecture structures at startup
