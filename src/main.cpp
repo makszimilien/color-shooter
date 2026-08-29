@@ -22,15 +22,15 @@ struct CRGBW {
 #include "AudioFileSourcePROGMEM.h"
 #include "AudioGeneratorWAV.h"
 #include "AudioOutputI2S.h"
-#include "sounds.h"
+#include "data.h"
 #include <TickTwo.h>
 #include <U8g2lib.h>
 #include <Wire.h>
 
-#define COLOR_ORDER GRB // Color sequence config for WS2812B LED strip
+#define COLOR_ORDER GRB // Color sequence config for SK6812 LED strip
 
 // --- HARDWARE CONFIGURATION (ESP32) ---
-const byte DATA_PIN = 13;  // WS2812B Data Pin
+const byte DATA_PIN = 13;  // SK6812 Data Pin
 const byte RED_PIN = 5;    // Red button input pin
 const byte GREEN_PIN = 18; // Green button input pin
 const byte BLUE_PIN = 19;  // Blue button input pin
@@ -53,8 +53,8 @@ struct object {
 };
 
 // --- GAME OBJECTS & STATE ---
-const byte NUM_TARGETS = 4;
-const byte NUM_BULLETS = 3;
+const byte NUM_TARGETS = 6;
+const byte NUM_BULLETS = 4;
 volatile bool redTriggered = false;
 volatile bool greenTriggered = false;
 volatile bool blueTriggered = false;
@@ -70,16 +70,18 @@ volatile unsigned long lastGreenTime =
 volatile unsigned long lastBlueTime =
     0; // Stores last execution timestamp for Blue ISR
 
-// Target array initialization (Spawning buffers positioned outside active 0-19
+// Target array initialization (Spawning buffers positioned outside active
 // rendering zone)
-object targets[] = {{NUM_LEDS, CRGB::Red, true},
-                    {NUM_LEDS + 2, CRGB::Red, true},
-                    {NUM_LEDS + 4, CRGB::Red, true},
-                    {NUM_LEDS + 6, CRGB::Red, true}};
+object targets[] = {
+    {NUM_LEDS, CRGB::Red, true},     {NUM_LEDS + 2, CRGB::Red, true},
+    {NUM_LEDS + 4, CRGB::Red, true}, {NUM_LEDS + 6, CRGB::Red, true},
+    {NUM_LEDS + 8, CRGB::Red, true}, {NUM_LEDS + 10, CRGB::Red, true}};
 
 // Bullet pool initialization
-object bullets[] = {
-    {0, CRGB::Black, false}, {0, CRGB::Black, false}, {0, CRGB::Black, false}};
+object bullets[] = {{0, CRGB::Black, false},
+                    {0, CRGB::Black, false},
+                    {0, CRGB::Black, false},
+                    {0, CRGB::Black, false}};
 
 CRGBW leds[NUM_LEDS]; // FastLED frame buffer
 
@@ -106,6 +108,8 @@ portMUX_TYPE audioMux = portMUX_INITIALIZER_UNLOCKED;
 
 // Display
 // Constructor for an SH1106 128x64 display over Hardware I2C
+// Change driver constructor to U8G2_SSD1306_128X64_NONAME_F_HW_I2C for genuine
+// SSD1306 displays
 U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset=*/U8X8_PIN_NONE);
 
 // --- FUNCTION PROTOTYPES ---
@@ -133,9 +137,9 @@ void setup() {
 
   // Configure input buttons with internal pullups to hold lines HIGH until
   // pressed
-  pinMode(RED_PIN, INPUT_PULLUP);
-  pinMode(GREEN_PIN, INPUT_PULLUP);
-  pinMode(BLUE_PIN, INPUT_PULLUP);
+  pinMode(RED_PIN, INPUT);
+  pinMode(GREEN_PIN, INPUT);
+  pinMode(BLUE_PIN, INPUT);
 
   // Attach interrupts targeting falling edge transitions (GND connection on
   // press)
@@ -144,8 +148,13 @@ void setup() {
   attachInterrupt(BLUE_PIN, triggerBlue, FALLING);
 
   // Initialize FastLED hardware driver configuration
-  FastLED.addLeds<WS2812B, DATA_PIN, RGB>((CRGB *)&leds[0], (NUM_LEDS * 4) / 3);
-  FastLED.setBrightness(64);
+  // Hack to drive 4-byte SK6812 (RGBW) LEDs using FastLED's 3-byte driver.
+  // Casts the 4-byte buffer to CRGB* and scales length by 4/3.
+  // "+ 2" forces ceiling division to round up, ensuring no trailing bytes are
+  // lost.
+  FastLED.addLeds<WS2812B, DATA_PIN, RGB>((CRGB *)&leds[0],
+                                          ((NUM_LEDS * 4) + 2) / 3);
+  FastLED.setBrightness(60);
 
   // Start asynchronous scheduler tickers
   targetTicker.start();
@@ -200,7 +209,7 @@ void setup() {
   u8g2.drawFrame(0, 0, 128, 64);
 
   u8g2.sendBuffer(); // Push data from RAM to physical display
-  Serial.println(F("Display refresh complete."));
+  Serial.println("Display refresh complete.");
 }
 
 void loop() {

@@ -1,5 +1,5 @@
-#ifndef SOUNDS_H
-#define SOUNDS_H
+#ifndef DATA_H
+#define DATA_H
 
 #include <Arduino.h>
 #include <pgmspace.h>
@@ -2897,4 +2897,4 @@ const unsigned char shootingSound[] PROGMEM = {
     0xbd, 0xf8, 0xb3, 0xee, 0x5b, 0xf9, 0xe6, 0xeb, 0x1e, 0xfb, 0xff, 0xe9,
 };
 unsigned int shootingSoundLen = sizeof(shootingSound);
-#endif // SOUNDS_H
+#endif // DATA_H
