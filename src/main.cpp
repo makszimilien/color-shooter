@@ -127,6 +127,7 @@ void playSound(const unsigned char *soundArray, uint32_t soundLen);
 void setTargetSpeed(uint16_t divider);
 int loadHighScore();
 bool saveHighScore(int newScore);
+void drawGameStats(int currentHighScore, int score, int health);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 20;
@@ -237,6 +238,8 @@ void setup() {
   u8g2.sendBuffer(); // Push data from RAM to physical display
   Serial.println("Display refresh complete.");
 
+  delay(1000);
+
   setTargetSpeed(8);
 }
 
@@ -254,6 +257,8 @@ void loop() {
     fire(CRGB::Green);
   if (blueTriggered)
     fire(CRGB::Blue);
+
+  drawGameStats(currentHighScore, score, health);
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
@@ -536,4 +541,36 @@ bool saveHighScore(int newScore) {
 
   file.close();
   return true;
+}
+
+// Function to render the HUD / Game Stats
+void drawGameStats(int currentHighScore, int score, int health) {
+  u8g2.clearBuffer();
+
+  // Use a clean, compact font (approx. 14px height)
+  u8g2.setFont(u8g2_font_7x14_tf);
+
+  // Buffer for formatted text strings
+  char buf[32];
+
+  // Row 1: High Score (Top margin)
+  snprintf(buf, sizeof(buf), "High score: %d", currentHighScore);
+  u8g2.drawStr(0, 14, buf);
+
+  // Row 2: Current Score (Middle)
+  snprintf(buf, sizeof(buf), "Score: %d", score);
+  u8g2.drawStr(0, 36, buf);
+
+  // Row 3: Health label
+  u8g2.drawStr(0, 57, "Health:");
+
+  // Switch font
+  u8g2.setFont(u8g2_font_open_iconic_human_1x_t);
+
+  int startX = 58;
+  for (int i = 0; i < health; i++) {
+    u8g2.drawGlyph(startX + (i * 10), 57, 0x0042);
+  }
+
+  u8g2.sendBuffer();
 }
