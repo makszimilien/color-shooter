@@ -67,6 +67,7 @@ volatile bool blueTriggered = false;
 byte health = 5;
 int score = 0;
 int currentHighScore = 0;
+bool gameOver = false;
 
 // --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
 const unsigned long DEBOUNCE_DELAY_US = 500000; // 500ms debounce window
@@ -128,13 +129,14 @@ void setTargetSpeed(uint16_t divider);
 int loadHighScore();
 bool saveHighScore(int newScore);
 void drawGameStats(int currentHighScore, int score, int health);
+void drawGameOverScreen(int finalScore);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
-const uint32_t BASE_INTERVAL_MS = 20;
+const uint32_t BASE_INTERVAL_MS = 30;
 uint16_t speedDivider = 10;
 
 TickTwo targetTicker(updateTarget, BASE_INTERVAL_MS, 0, MILLIS);
-TickTwo bulletTicker(updateBullet, 50, 0, MILLIS);
+TickTwo bulletTicker(updateBullet, 35, 0, MILLIS);
 TickTwo ledTicker(updateLeds, 10, 0, MILLIS);
 TickTwo targetGeneratorTicker(generateTarget, 400, 0, MILLIS);
 
@@ -240,25 +242,30 @@ void setup() {
 
   delay(1000);
 
-  setTargetSpeed(8);
+  drawGameStats(currentHighScore, score, health);
+
+  setTargetSpeed(2);
 }
 
 void loop() {
-  // Service the scheduler to evaluate task execution timing
-  targetTicker.update();
-  bulletTicker.update();
-  ledTicker.update();
-  targetGeneratorTicker.update();
+  // Corrected condition: Game is over when health reaches 0 or below
+  bool gameOver = (health <= 0);
+  if (!gameOver) {
+    // Service the scheduler to evaluate task execution timing
+    targetTicker.update();
+    bulletTicker.update();
+    ledTicker.update();
+    targetGeneratorTicker.update();
 
-  // Process deferred button interactions flagged by hardware ISRs
-  if (redTriggered)
-    fire(CRGB::Red);
-  if (greenTriggered)
-    fire(CRGB::Green);
-  if (blueTriggered)
-    fire(CRGB::Blue);
-
-  drawGameStats(currentHighScore, score, health);
+    // Process deferred button interactions flagged by hardware ISRs
+    if (redTriggered)
+      fire(CRGB::Red);
+    if (greenTriggered)
+      fire(CRGB::Green);
+    if (blueTriggered)
+      fire(CRGB::Blue);
+  } else
+    drawGameOverScreen(score);
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
@@ -330,6 +337,8 @@ void updateTarget() {
         targets[i].position--;
       else {
         targets[i].active = false; // Flag objective missed or processed
+        health--;
+        drawGameStats(currentHighScore, score, health);
       }
     }
   }
@@ -554,7 +563,7 @@ void drawGameStats(int currentHighScore, int score, int health) {
   char buf[32];
 
   // Row 1: High Score (Top margin)
-  snprintf(buf, sizeof(buf), "High score: %d", currentHighScore);
+  snprintf(buf, sizeof(buf), "Record: %d", currentHighScore);
   u8g2.drawStr(0, 14, buf);
 
   // Row 2: Current Score (Middle)
@@ -571,6 +580,32 @@ void drawGameStats(int currentHighScore, int score, int health) {
   for (int i = 0; i < health; i++) {
     u8g2.drawGlyph(startX + (i * 10), 57, 0x0042);
   }
+
+  u8g2.sendBuffer();
+}
+
+void drawGameOverScreen(int finalScore) {
+  u8g2.clearBuffer();
+
+  // Medium-large font for "Game Over" (~14px height)
+  u8g2.setFont(u8g2_font_ncenB14_tr);
+
+  // Center "Game Over" dynamically
+  const char *title = "Game Over";
+  int titleWidth = u8g2.getStrWidth(title);
+  int titleX = (128 - titleWidth) / 2;
+  u8g2.drawStr(titleX, 26, title);
+
+  // Standard font for score (~10px height)
+  u8g2.setFont(u8g2_font_7x14_tf);
+
+  char buf[32];
+  snprintf(buf, sizeof(buf), "Score: %d", finalScore);
+
+  // Center score text dynamically
+  int scoreWidth = u8g2.getStrWidth(buf);
+  int scoreX = (128 - scoreWidth) / 2;
+  u8g2.drawStr(scoreX, 52, buf);
 
   u8g2.sendBuffer();
 }
