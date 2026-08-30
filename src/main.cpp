@@ -66,7 +66,7 @@ volatile bool greenTriggered = false;
 volatile bool blueTriggered = false;
 byte health = 5;
 int score = 0;
-int currentHighScore = 0;
+int record = 0;
 bool gameOver = false;
 
 // --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
@@ -128,7 +128,7 @@ void playSound(const unsigned char *soundArray, uint32_t soundLen);
 void setTargetSpeed(uint16_t divider);
 int loadHighScore();
 bool saveHighScore(int newScore);
-void drawGameStats(int currentHighScore, int score, int health);
+void drawGameStats(int record, int score, int health);
 void drawGameOverScreen(int finalScore);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
@@ -151,8 +151,8 @@ void setup() {
   }
 
   // Load current high score
-  currentHighScore = loadHighScore();
-  Serial.printf("Loaded High Score: %d\n", currentHighScore);
+  record = loadHighScore();
+  Serial.printf("Loaded High Score: %d\n", record);
 
   // Configure input buttons with internal pullups to hold lines HIGH until
   // pressed
@@ -242,12 +242,13 @@ void setup() {
 
   delay(1000);
 
-  drawGameStats(currentHighScore, score, health);
+  drawGameStats(record, score, health);
 
   setTargetSpeed(2);
 }
 
 void loop() {
+  score++;
   // Corrected condition: Game is over when health reaches 0 or below
   bool gameOver = (health <= 0);
   if (!gameOver) {
@@ -264,8 +265,10 @@ void loop() {
       fire(CRGB::Green);
     if (blueTriggered)
       fire(CRGB::Blue);
-  } else
+  } else {
+    saveHighScore(score);
     drawGameOverScreen(score);
+  }
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
@@ -338,7 +341,7 @@ void updateTarget() {
       else {
         targets[i].active = false; // Flag objective missed or processed
         health--;
-        drawGameStats(currentHighScore, score, health);
+        drawGameStats(record, score, health);
       }
     }
   }
@@ -553,7 +556,7 @@ bool saveHighScore(int newScore) {
 }
 
 // Function to render the HUD / Game Stats
-void drawGameStats(int currentHighScore, int score, int health) {
+void drawGameStats(int record, int score, int health) {
   u8g2.clearBuffer();
 
   // Use a clean, compact font (approx. 14px height)
@@ -563,7 +566,7 @@ void drawGameStats(int currentHighScore, int score, int health) {
   char buf[32];
 
   // Row 1: High Score (Top margin)
-  snprintf(buf, sizeof(buf), "Record: %d", currentHighScore);
+  snprintf(buf, sizeof(buf), "Record: %d", record);
   u8g2.drawStr(0, 14, buf);
 
   // Row 2: Current Score (Middle)
