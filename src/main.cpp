@@ -23,10 +23,15 @@ struct CRGBW {
 #include "AudioGeneratorWAV.h"
 #include "AudioOutputI2S.h"
 #include "data.h"
+#include <ArduinoJson.h>
+#include <LittleFS.h>
 #include <TickTwo.h>
 #include <U8g2lib.h>
 #include <Wire.h>
 #include <vector>
+
+// JSON file source
+const char *JSON_FILE = "/data.json";
 
 #define COLOR_ORDER GRB // Color sequence config for SK6812 LED strip
 
@@ -61,6 +66,7 @@ volatile bool greenTriggered = false;
 volatile bool blueTriggered = false;
 byte health = 5;
 int score = 0;
+int currentHighScore = 0;
 
 // --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
 const unsigned long DEBOUNCE_DELAY_US = 500000; // 500ms debounce window
@@ -119,6 +125,8 @@ CRGB randomTargetColor();
 void AudioLoopTask(void *pvParameters);
 void playSound(const unsigned char *soundArray, uint32_t soundLen);
 void setTargetSpeed(uint16_t divider);
+int loadHighScore();
+bool saveHighScore(int newScore);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 20;
@@ -132,6 +140,16 @@ TickTwo targetGeneratorTicker(generateTarget, 400, 0, MILLIS);
 void setup() {
   Serial.begin(115200);
   delay(500);
+
+  // Mount LittleFS (formatOnFail = true)
+  if (!LittleFS.begin(true)) {
+    Serial.println("LittleFS Mount Failed");
+    return;
+  }
+
+  // Load current high score
+  currentHighScore = loadHighScore();
+  Serial.printf("Loaded High Score: %d\n", currentHighScore);
 
   // Configure input buttons with internal pullups to hold lines HIGH until
   // pressed
@@ -471,4 +489,51 @@ void setTargetSpeed(uint16_t divider) {
   uint32_t targetInterval = BASE_INTERVAL_MS * speedDivider;
 
   targetTicker.interval(targetInterval);
+}
+
+// Read high score from LittleFS
+int loadHighScore() {
+  if (!LittleFS.exists(JSON_FILE)) {
+    Serial.println("data.json missing, returning 0");
+    return 0;
+  }
+
+  File file = LittleFS.open(JSON_FILE, "r");
+  if (!file) {
+    Serial.println("Failed to open file for reading");
+    return 0;
+  }
+
+  JsonDocument doc;
+  DeserializationError error = deserializeJson(doc, file);
+  file.close();
+
+  if (error) {
+    Serial.print("JSON parse failed: ");
+    Serial.println(error.f_str());
+    return 0;
+  }
+
+  return doc["highscore"] | 0;
+}
+
+// Save high score to LittleFS
+bool saveHighScore(int newScore) {
+  JsonDocument doc;
+  doc["highscore"] = newScore;
+
+  File file = LittleFS.open(JSON_FILE, "w");
+  if (!file) {
+    Serial.println("Failed to open file for writing");
+    return false;
+  }
+
+  if (serializeJson(doc, file) == 0) {
+    Serial.println("Failed to write JSON to file");
+    file.close();
+    return false;
+  }
+
+  file.close();
+  return true;
 }
