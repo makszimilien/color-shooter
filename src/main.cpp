@@ -204,17 +204,22 @@ void setup() {
   // Test pattern to see if memory maps correctly
   u8g2.clearBuffer(); // Clear internal memory buffer
 
-  // u8g2.setFont(u8g2_font_6x10_tf); // Choose a clear, lightweight system font
-  // u8g2.drawStr(0, 12, "SH1106 Mode Active!");
-  // u8g2.drawStr(0, 28, "ESP32 + PlatformIO");
+  // Select a large, readable font (height: ~24px)
+  u8g2.setFont(u8g2_font_logisoso24_tr);
+
+  // Line 1: "Color" (X: centered at 32, Y: baseline at 28)
+  u8g2.drawStr(32, 28, "Color");
+
+  // Line 2: "Shooter" (X: centered at 18, Y: baseline at 58)
+  u8g2.drawStr(18, 58, "Shooter");
 
   // // Draw a frame box around the border edges to verify layout scaling
   u8g2.drawFrame(0, 0, 128, 64);
 
-  u8g2.drawXBMP(0, 0, 128, 64, brumi);
-
   u8g2.sendBuffer(); // Push data from RAM to physical display
   Serial.println("Display refresh complete.");
+
+  setTargetSpeed(8);
 }
 
 void loop() {
@@ -231,24 +236,6 @@ void loop() {
     fire(CRGB::Green);
   if (blueTriggered)
     fire(CRGB::Blue);
-
-  // Example: Slow down the ticker after 10 seconds runtime
-  setTargetSpeed(10);
-  if (millis() > 2000) {
-    setTargetSpeed(8);
-  }
-  if (millis() > 4000) {
-    setTargetSpeed(6);
-  }
-  if (millis() > 6000) {
-    setTargetSpeed(4);
-  }
-  if (millis() > 8000) {
-    setTargetSpeed(2);
-  }
-  if (millis() > 10000) {
-    setTargetSpeed(1);
-  }
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
