@@ -68,6 +68,8 @@ byte health = 5;
 int score = 0;
 int record = 0;
 bool gameOver = false;
+uint16_t speedDivider = 10;
+unsigned long lastSpeedUpdate = 0;
 
 // --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
 const unsigned long DEBOUNCE_DELAY_US = 500000; // 500ms debounce window
@@ -130,10 +132,10 @@ int loadHighScore();
 bool saveHighScore(int newScore);
 void drawGameStats(int record, int score, int health);
 void drawGameOverScreen(int finalScore);
+void updateSpeed();
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 30;
-uint16_t speedDivider = 10;
 
 TickTwo targetTicker(updateTarget, BASE_INTERVAL_MS, 0, MILLIS);
 TickTwo bulletTicker(updateBullet, 35, 0, MILLIS);
@@ -226,7 +228,7 @@ void setup() {
   u8g2.clearBuffer(); // Clear internal memory buffer
 
   // Select a large, readable font (height: ~24px)
-  u8g2.setFont(u8g2_font_logisoso24_tr);
+  u8g2.setFont(u8g2_font_ncenB18_tr);
 
   // Line 1: "Color" (X: centered at 32, Y: baseline at 28)
   u8g2.drawStr(32, 28, "Color");
@@ -240,15 +242,15 @@ void setup() {
   u8g2.sendBuffer(); // Push data from RAM to physical display
   Serial.println("Display refresh complete.");
 
-  delay(1000);
+  delay(2000);
 
   drawGameStats(record, score, health);
 
-  setTargetSpeed(2);
+  setTargetSpeed(speedDivider);
 }
 
 void loop() {
-  score++;
+
   // Corrected condition: Game is over when health reaches 0 or below
   bool gameOver = (health <= 0);
   if (!gameOver) {
@@ -269,6 +271,8 @@ void loop() {
     saveHighScore(score);
     drawGameOverScreen(score);
   }
+  updateSpeed();
+  setTargetSpeed(speedDivider);
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
@@ -371,6 +375,8 @@ void updateBullet() {
               targets[j].position = NUM_LEDS;
               bullets[i].position = 0;
               bullets[i].active = false;
+              score += 10 / speedDivider;
+              drawGameStats(record, score, health);
             } else {
               // Terminate bullet entity if color check comparison resolves
               // false
@@ -611,4 +617,14 @@ void drawGameOverScreen(int finalScore) {
   u8g2.drawStr(scoreX, 52, buf);
 
   u8g2.sendBuffer();
+}
+
+void updateSpeed() {
+  // Check if 10,000 ms (10 seconds) have passed and speedDivider is above 1
+  if (millis() - lastSpeedUpdate >= 5000) {
+    if (speedDivider > 1) {
+      speedDivider--;
+    }
+    lastSpeedUpdate = millis(); // Reset timer
+  }
 }
