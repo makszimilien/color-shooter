@@ -573,23 +573,23 @@ void drawGameStats(int record, int score, int health) {
 
   // Row 1: High Score (Top margin)
   snprintf(buf, sizeof(buf), "Record: %d", record);
-  u8g2.drawStr(0, 14, buf);
+  u8g2.drawStr(6, 14, buf);
 
   // Row 2: Current Score (Middle)
   snprintf(buf, sizeof(buf), "Score: %d", score);
-  u8g2.drawStr(0, 36, buf);
+  u8g2.drawStr(6, 36, buf);
 
   // Row 3: Health label
-  u8g2.drawStr(0, 57, "Health:");
+  u8g2.drawStr(6, 57, "Health:");
 
   // Switch font
   u8g2.setFont(u8g2_font_open_iconic_human_1x_t);
 
-  int startX = 58;
+  int startX = 60;
   for (int i = 0; i < health; i++) {
     u8g2.drawGlyph(startX + (i * 10), 57, 0x0042);
   }
-
+  u8g2.drawFrame(0, 0, 128, 64);
   u8g2.sendBuffer();
 }
 
@@ -615,6 +615,7 @@ void drawGameOverScreen(int finalScore) {
   int scoreWidth = u8g2.getStrWidth(buf);
   int scoreX = (128 - scoreWidth) / 2;
   u8g2.drawStr(scoreX, 52, buf);
+  u8g2.drawFrame(0, 0, 128, 64);
 
   u8g2.sendBuffer();
 }
