@@ -3516,6 +3516,12 @@
 		(uuid "4b12531d-ec16-46af-8bde-39b049778bba")
 	)
 	(junction
+		(at 40.64 175.26)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4cfe63da-a76d-42a5-a7b2-82c0c4158730")
+	)
+	(junction
 		(at 219.71 113.03)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3562,12 +3568,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "df4c6285-01f1-4010-ad2e-1f3569ccadf3")
-	)
-	(junction
-		(at 40.64 175.26)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e4a11e5a-2741-4708-b35d-581ff3aee70e")
 	)
 	(no_connect
 		(at 69.85 71.12)
@@ -3731,16 +3731,6 @@
 	)
 	(wire
 		(pts
-			(xy 85.09 165.1) (xy 85.09 175.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "085edc18-bb25-402c-af05-6521164dfbdd")
-	)
-	(wire
-		(pts
 			(xy 85.09 157.48) (xy 85.09 154.94)
 		)
 		(stroke
@@ -3778,6 +3768,16 @@
 			(type default)
 		)
 		(uuid "0e6bc3af-04e4-445b-843e-4d84a44a8435")
+	)
+	(wire
+		(pts
+			(xy 129.54 173.99) (xy 129.54 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "10f3c9a4-5008-4fe6-a7fa-43c48f7c8f35")
 	)
 	(wire
 		(pts
@@ -4001,13 +4001,23 @@
 	)
 	(wire
 		(pts
-			(xy 138.43 173.99) (xy 138.43 175.26)
+			(xy 138.43 166.37) (xy 138.43 175.26)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "6382e94b-7618-444b-817c-f36e191683c7")
+	)
+	(wire
+		(pts
+			(xy 85.09 166.37) (xy 85.09 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64233af9-0086-4453-a066-84abba771f28")
 	)
 	(wire
 		(pts
@@ -4101,6 +4111,16 @@
 	)
 	(wire
 		(pts
+			(xy 93.98 166.37) (xy 93.98 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "972f2efd-3efb-4d80-97db-8b67ef3a04cd")
+	)
+	(wire
+		(pts
 			(xy 138.43 156.21) (xy 138.43 154.94)
 		)
 		(stroke
@@ -4108,16 +4128,6 @@
 			(type default)
 		)
 		(uuid "995b79bf-c48e-44a9-b218-1258b86339fa")
-	)
-	(wire
-		(pts
-			(xy 129.54 165.1) (xy 129.54 175.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9d0cdbb9-21ac-452c-a392-658c34b55d63")
 	)
 	(wire
 		(pts
@@ -4141,7 +4151,7 @@
 	)
 	(wire
 		(pts
-			(xy 40.64 165.1) (xy 40.64 175.26)
+			(xy 40.64 173.99) (xy 40.64 175.26)
 		)
 		(stroke
 			(width 0)
@@ -4211,13 +4221,23 @@
 	)
 	(wire
 		(pts
-			(xy 49.53 173.99) (xy 49.53 175.26)
+			(xy 49.53 166.37) (xy 49.53 175.26)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "b4e25fc7-0aa7-4da4-8ef0-1b8bf46518c2")
+	)
+	(wire
+		(pts
+			(xy 85.09 173.99) (xy 85.09 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8ac401f-bdcd-468c-a10d-4a5369aab5c6")
 	)
 	(wire
 		(pts
@@ -4311,13 +4331,13 @@
 	)
 	(wire
 		(pts
-			(xy 93.98 173.99) (xy 93.98 175.26)
+			(xy 40.64 157.48) (xy 40.64 154.94)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d5c2ef25-0522-4098-b313-0fbb2dfc8854")
+		(uuid "d5d1c823-1e6c-4da3-acb5-e88a4eed7990")
 	)
 	(wire
 		(pts
@@ -4401,6 +4421,16 @@
 	)
 	(wire
 		(pts
+			(xy 129.54 166.37) (xy 129.54 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f096ff7c-0167-4cfa-87ab-ba7a7d755563")
+	)
+	(wire
+		(pts
 			(xy 157.48 120.65) (xy 161.29 120.65)
 		)
 		(stroke
@@ -4431,7 +4461,7 @@
 	)
 	(wire
 		(pts
-			(xy 40.64 157.48) (xy 40.64 154.94)
+			(xy 40.64 166.37) (xy 40.64 165.1)
 		)
 		(stroke
 			(width 0)
@@ -4860,6 +4890,87 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 85.09 170.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0f9630dd-1c34-4785-8d7b-ca9c31904d01")
+		(property "Reference" "C2"
+			(at 81.28 168.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100n"
+			(at 81.28 171.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 86.0552 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 85.09 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0ed8b74b-278a-44a5-8371-cc619a9082ec")
+		)
+		(pin "2"
+			(uuid "bdb86b5d-3693-43bd-8869-546890a8fab9")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+5V")
 		(at 203.2 113.03 90)
 		(unit 1)
@@ -5185,88 +5296,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 49.53 170.18 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "35ada79f-3106-433d-b249-d036b9f3ec1b")
-		(property "Reference" "R3"
-			(at 52.07 168.9099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100R"
-			(at 52.07 171.4499 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 47.752 170.18 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 49.53 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 49.53 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "9182a045-8195-4d44-bcd3-6912af7a3fe1")
-		)
-		(pin "1"
-			(uuid "1e52cbb8-4920-48b7-87a8-4167880045ab")
-		)
-		(instances
-			(project "Color-Shooter"
-				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Custom-Library:MT3608")
 		(at 140.97 34.29 0)
 		(unit 1)
@@ -5438,10 +5467,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "419cbb80-a534-464b-b469-6f3eec10c023")
 		(property "Reference" "LS1"
-			(at 212.09 66.0399 0)
+			(at 212.09 65.024 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5451,8 +5479,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Speaker"
-			(at 212.09 68.5799 0)
+		(property "Value" "8R 2W"
+			(at 212.09 67.564 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5485,14 +5513,14 @@
 			)
 		)
 		(property "Description" "Speaker"
-			(at 207.01 66.04 0)
-			(hide yes)
+			(at 212.09 70.104 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(pin "2"
@@ -5583,6 +5611,87 @@
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
 					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 40.64 161.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "45b27c1a-fd90-4a5d-abdc-efd56e2c6b75")
+		(property "Reference" "R3"
+			(at 38.1 160.274 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100R"
+			(at 38.1 162.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 38.862 161.29 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 40.64 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 40.64 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "3bd3e27b-39de-489e-8309-ce0ead728eb2")
+		)
+		(pin "1"
+			(uuid "be76329f-1539-4d47-a579-cbe05f6757f7")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "R3")
 					(unit 1)
 				)
 			)
@@ -7333,7 +7442,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 40.64 161.29 0)
+		(at 40.64 170.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7343,7 +7452,7 @@
 		(dnp no)
 		(uuid "9a84fe81-2164-4621-9095-9695f9c884f5")
 		(property "Reference" "C1"
-			(at 36.83 160.02 0)
+			(at 36.83 168.91 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7353,8 +7462,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "4.7u"
-			(at 36.83 162.56 0)
+		(property "Value" "100n"
+			(at 36.83 171.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7365,7 +7474,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 41.6052 165.1 0)
+			(at 41.6052 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7376,7 +7485,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 40.64 161.29 0)
+			(at 40.64 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7387,7 +7496,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 40.64 161.29 0)
+			(at 40.64 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7486,88 +7595,6 @@
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
 					(reference "#PWR08")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 93.98 170.18 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "9eb42ad9-438f-4e4e-b929-a558b009b561")
-		(property "Reference" "R6"
-			(at 96.52 168.9099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100R"
-			(at 96.52 171.4499 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 92.202 170.18 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 93.98 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 93.98 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "a27b37c4-f937-4900-8529-53b61fe7f9b2")
-		)
-		(pin "1"
-			(uuid "baa8e437-9d14-4628-8a23-fc98c80c5aa3")
-		)
-		(instances
-			(project "Color-Shooter"
-				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R6")
 					(unit 1)
 				)
 			)
@@ -7851,6 +7878,87 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 129.54 170.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b2febbff-37a9-4479-b076-0b7eaa7eebfb")
+		(property "Reference" "C3"
+			(at 125.73 168.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100n"
+			(at 125.73 171.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 130.5052 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 129.54 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "03250a0a-b171-4e13-91c3-085660b62f8d")
+		)
+		(pin "2"
+			(uuid "25663238-1ece-44a4-81c6-f75828a4d3ce")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:+5V")
 		(at 153.67 36.83 270)
 		(unit 1)
@@ -7930,8 +8038,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 129.54 161.29 0)
+		(lib_id "Device:R")
+		(at 85.09 161.29 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7939,9 +8047,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b5da2a01-80f7-42c9-802d-ff098a642d3b")
-		(property "Reference" "C3"
-			(at 125.73 160.02 0)
+		(uuid "c1d5fa36-5e93-4800-9761-966ded0a7c70")
+		(property "Reference" "R6"
+			(at 82.55 160.274 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7951,8 +8059,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "4.7u"
-			(at 125.73 162.56 0)
+		(property "Value" "100R"
+			(at 82.55 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7963,7 +8071,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 130.5052 165.1 0)
+			(at 83.312 161.29 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7974,7 +8082,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 129.54 161.29 0)
+			(at 85.09 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7984,8 +8092,8 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
-			(at 129.54 161.29 0)
+		(property "Description" "Resistor"
+			(at 85.09 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7994,17 +8102,17 @@
 					(size 1.27 1.27)
 				)
 			)
-		)
-		(pin "1"
-			(uuid "4b41c171-b03b-42df-9e0b-2201d3d12608")
 		)
 		(pin "2"
-			(uuid "ecdb9d8b-c7c2-4f01-9c73-35e39e07bf4c")
+			(uuid "17ba9326-9b3a-4611-ba42-5163aace2fde")
+		)
+		(pin "1"
+			(uuid "e7adc303-f66c-4675-b86c-71b36f3a9305")
 		)
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "C3")
+					(reference "R6")
 					(unit 1)
 				)
 			)
@@ -8168,88 +8276,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 138.43 170.18 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "cc2ffca9-f448-4883-b1b9-1e95ec214b63")
-		(property "Reference" "R8"
-			(at 140.97 168.9099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100R"
-			(at 140.97 171.4499 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 136.652 170.18 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 138.43 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 138.43 170.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "0217f00c-ea5c-4438-b5ed-1f397e5eec3d")
-		)
-		(pin "1"
-			(uuid "d9261218-09c2-4e2c-8597-4fb12805b361")
-		)
-		(instances
-			(project "Color-Shooter"
-				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Switch:SW_DIP_x01")
 		(at 118.11 36.83 0)
 		(unit 1)
@@ -8329,6 +8355,87 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 129.54 161.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cf37f080-475a-43af-8872-05a2fbdefedc")
+		(property "Reference" "R8"
+			(at 127 160.274 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100R"
+			(at 127 162.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 127.762 161.29 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 129.54 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "7dfbc49f-e044-4c32-864f-a3254963ac34")
+		)
+		(pin "1"
+			(uuid "ef46675d-b8a3-44be-a079-193ce1fdf40e")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "R8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 153.67 41.91 90)
 		(unit 1)
@@ -8402,87 +8509,6 @@
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
 					(reference "#PWR02")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 85.09 161.29 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e8a332a4-fb4f-4dc8-89fa-d0beda63a084")
-		(property "Reference" "C2"
-			(at 81.28 160.02 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "4.7u"
-			(at 81.28 162.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 86.0552 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 85.09 161.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 85.09 161.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d64d9dde-a5f1-49a8-a749-fbc4fad49c16")
-		)
-		(pin "2"
-			(uuid "48422c29-d59b-41d1-bd3b-8241325c539e")
-		)
-		(instances
-			(project "Color-Shooter"
-				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "C2")
 					(unit 1)
 				)
 			)
