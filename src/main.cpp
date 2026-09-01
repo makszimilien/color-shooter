@@ -72,7 +72,7 @@ uint16_t speedDivider = 10;
 unsigned long lastSpeedUpdate = 0;
 
 // --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
-const unsigned long DEBOUNCE_DELAY_US = 500000; // 500ms debounce window
+const unsigned long DEBOUNCE_DELAY_US = 300000; // 500ms debounce window
 volatile unsigned long lastRedTime =
     0; // Stores last execution timestamp for Red ISR
 volatile unsigned long lastGreenTime =
@@ -242,7 +242,7 @@ void setup() {
   u8g2.sendBuffer(); // Push data from RAM to physical display
   Serial.println("Display refresh complete.");
 
-  delay(2000);
+  delay(1000);
 
   drawGameStats(record, score, health);
 
@@ -441,10 +441,12 @@ void IRAM_ATTR triggerRed() {
 }
 
 void IRAM_ATTR triggerGreen() {
-  unsigned long currentTime = esp_timer_get_time();
-  if (currentTime - lastGreenTime > DEBOUNCE_DELAY_US) {
-    greenTriggered = true;
-    lastGreenTime = currentTime;
+  if (digitalRead(GREEN_PIN) == LOW) {
+    unsigned long currentTime = esp_timer_get_time();
+    if (currentTime - lastGreenTime > DEBOUNCE_DELAY_US) {
+      greenTriggered = true;
+      lastGreenTime = currentTime;
+    }
   }
 }
 
@@ -622,7 +624,7 @@ void drawGameOverScreen(int finalScore) {
 
 void updateSpeed() {
   // Check if 10,000 ms (10 seconds) have passed and speedDivider is above 1
-  if (millis() - lastSpeedUpdate >= 5000) {
+  if (millis() - lastSpeedUpdate >= 10000) {
     if (speedDivider > 1) {
       speedDivider--;
     }
