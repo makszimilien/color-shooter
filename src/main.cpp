@@ -134,6 +134,7 @@ void drawGameStats(int record, int score, int health);
 void drawGameOverScreen(int finalScore);
 void updateSpeed();
 void setNewGame();
+void newRecord();
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 30;
@@ -252,8 +253,12 @@ void loop() {
     if (blueTriggered)
       fire(CRGB::Blue);
   } else {
-    saveHighScore(score);
-    drawGameOverScreen(score);
+
+    if (record < score) {
+      newRecord();
+    } else
+      drawGameOverScreen(score);
+
     if (digitalRead(GREEN_PIN) == LOW) {
       unsigned long currentTime = esp_timer_get_time();
       if (currentTime - lastGreenTime > DEBOUNCE_DELAY_US) {
@@ -655,10 +660,10 @@ void setNewGame() {
   u8g2.setFont(u8g2_font_ncenB18_tr);
 
   // Line 1: "Color" (X: centered at 32, Y: baseline at 28)
-  u8g2.drawStr(41, 28, "New");
+  u8g2.drawStr(39, 28, "New");
 
   // Line 2: "Shooter" (X: centered at 18, Y: baseline at 58)
-  u8g2.drawStr(35, 58, "Game");
+  u8g2.drawStr(30, 58, "Game");
 
   // // Draw a frame box around the border edges to verify layout scaling
   u8g2.drawFrame(0, 0, 128, 64);
@@ -667,4 +672,32 @@ void setNewGame() {
 
   delay(500);
   drawGameStats(record, score, health);
+}
+
+void newRecord() {
+  saveHighScore(score);
+  u8g2.clearBuffer();
+
+  // Medium-large font for "Game Over" (~14px height)
+  u8g2.setFont(u8g2_font_ncenB14_tr);
+
+  // Center "Game Over" dynamically
+  const char *title = "New Record";
+  int titleWidth = u8g2.getStrWidth(title);
+  int titleX = (128 - titleWidth) / 2;
+  u8g2.drawStr(titleX, 26, title);
+
+  // Standard font for score (~10px height)
+  u8g2.setFont(u8g2_font_7x14_tf);
+
+  char buf[32];
+  snprintf(buf, sizeof(buf), "Score: %d", score);
+
+  // Center score text dynamically
+  int scoreWidth = u8g2.getStrWidth(buf);
+  int scoreX = (128 - scoreWidth) / 2;
+  u8g2.drawStr(scoreX, 52, buf);
+  u8g2.drawFrame(0, 0, 128, 64);
+
+  u8g2.sendBuffer();
 }
