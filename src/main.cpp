@@ -37,7 +37,7 @@ const char *JSON_FILE = "/data.json";
 
 // --- HARDWARE CONFIGURATION (ESP32) ---
 const byte DATA_PIN = 13;  // SK6812 Data Pin
-const byte RED_PIN = 5;    // Red button input pin
+const byte RED_PIN = 17;   // Red button input pin
 const byte GREEN_PIN = 18; // Green button input pin
 const byte BLUE_PIN = 19;  // Blue button input pin
 const byte NUM_LEDS = 71;  // Total length of physical LED strip
@@ -133,6 +133,7 @@ bool saveHighScore(int newScore);
 void drawGameStats(int record, int score, int health);
 void drawGameOverScreen(int finalScore);
 void updateSpeed();
+void setNewGame();
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 30;
@@ -151,10 +152,6 @@ void setup() {
     Serial.println("LittleFS Mount Failed");
     return;
   }
-
-  // Load current high score
-  record = loadHighScore();
-  Serial.printf("Loaded High Score: %d\n", record);
 
   // Configure input buttons with internal pullups to hold lines HIGH until
   // pressed
@@ -182,16 +179,6 @@ void setup() {
   bulletTicker.start();
   ledTicker.start();
   targetGeneratorTicker.start();
-
-  // Populate targets dynamically
-  for (byte i = 0; i < NUM_TARGETS; i++) {
-    targets[i] = {NUM_LEDS + (i * 2), randomTargetColor(), true};
-  }
-
-  // Populate bullets dynamically
-  for (byte i = 0; i < NUM_BULLETS; i++) {
-    bullets[i] = {0, CRGB::Black, false};
-  }
 
   // Instantiate persistent, static audio architecture structures at startup
   out = new AudioOutputI2S();
@@ -243,10 +230,7 @@ void setup() {
   Serial.println("Display refresh complete.");
 
   delay(1000);
-
-  drawGameStats(record, score, health);
-
-  setTargetSpeed(speedDivider);
+  setNewGame();
 }
 
 void loop() {
@@ -270,6 +254,12 @@ void loop() {
   } else {
     saveHighScore(score);
     drawGameOverScreen(score);
+    if (digitalRead(GREEN_PIN) == LOW) {
+      unsigned long currentTime = esp_timer_get_time();
+      if (currentTime - lastGreenTime > DEBOUNCE_DELAY_US) {
+        setNewGame();
+      }
+    }
   }
   updateSpeed();
   setTargetSpeed(speedDivider);
@@ -433,10 +423,12 @@ void updateLeds() {
 // --- INTERRUPT SERVICE ROUTINES (Cached via IRAM_ATTR for maximum execution
 // speed) ---
 void IRAM_ATTR triggerRed() {
-  unsigned long currentTime = esp_timer_get_time(); // Microseconds timestamp
-  if (currentTime - lastRedTime > DEBOUNCE_DELAY_US) {
-    redTriggered = true;
-    lastRedTime = currentTime;
+  if (digitalRead(RED_PIN) == LOW) {
+    unsigned long currentTime = esp_timer_get_time(); // Microseconds timestamp
+    if (currentTime - lastRedTime > DEBOUNCE_DELAY_US) {
+      redTriggered = true;
+      lastRedTime = currentTime;
+    }
   }
 }
 
@@ -451,10 +443,12 @@ void IRAM_ATTR triggerGreen() {
 }
 
 void IRAM_ATTR triggerBlue() {
-  unsigned long currentTime = esp_timer_get_time();
-  if (currentTime - lastBlueTime > DEBOUNCE_DELAY_US) {
-    blueTriggered = true;
-    lastBlueTime = currentTime;
+  if (digitalRead(BLUE_PIN) == LOW) {
+    unsigned long currentTime = esp_timer_get_time();
+    if (currentTime - lastBlueTime > DEBOUNCE_DELAY_US) {
+      blueTriggered = true;
+      lastBlueTime = currentTime;
+    }
   }
 }
 
@@ -630,4 +624,47 @@ void updateSpeed() {
     }
     lastSpeedUpdate = millis(); // Reset timer
   }
+}
+
+void setNewGame() {
+
+  health = 5;
+  score = 0;
+  gameOver = false;
+  speedDivider = 10;
+  setTargetSpeed(speedDivider);
+
+  // Load current high score
+  record = loadHighScore();
+  Serial.printf("Loaded High Score: %d\n", record);
+
+  // Populate targets dynamically
+  for (byte i = 0; i < NUM_TARGETS; i++) {
+    targets[i] = {NUM_LEDS + (i * 2), randomTargetColor(), true};
+  }
+
+  // Populate bullets dynamically
+  for (byte i = 0; i < NUM_BULLETS; i++) {
+    bullets[i] = {0, CRGB::Black, false};
+  }
+
+  // Test pattern to see if memory maps correctly
+  u8g2.clearBuffer(); // Clear internal memory buffer
+
+  // Select a large, readable font (height: ~24px)
+  u8g2.setFont(u8g2_font_ncenB18_tr);
+
+  // Line 1: "Color" (X: centered at 32, Y: baseline at 28)
+  u8g2.drawStr(41, 28, "New");
+
+  // Line 2: "Shooter" (X: centered at 18, Y: baseline at 58)
+  u8g2.drawStr(35, 58, "Game");
+
+  // // Draw a frame box around the border edges to verify layout scaling
+  u8g2.drawFrame(0, 0, 128, 64);
+
+  u8g2.sendBuffer(); // Push data from RAM to physical display
+
+  delay(500);
+  drawGameStats(record, score, health);
 }
