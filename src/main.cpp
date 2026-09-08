@@ -218,11 +218,17 @@ void setup() {
   // Select a large, readable font (height: ~24px)
   u8g2.setFont(u8g2_font_ncenB18_tr);
 
-  // Line 1: "Color" (X: centered at 32, Y: baseline at 28)
-  u8g2.drawStr(32, 28, "Color");
+  // Line 1: "Color" (Centered dynamically)
+  const char *line1 = "Color";
+  int line1Width = u8g2.getStrWidth(line1);
+  int line1X = (128 - line1Width) / 2;
+  u8g2.drawStr(line1X, 28, line1);
 
-  // Line 2: "Shooter" (X: centered at 18, Y: baseline at 58)
-  u8g2.drawStr(18, 58, "Shooter");
+  // Line 2: "Shooter" (Centered dynamically)
+  const char *line2 = "Shooter";
+  int line2Width = u8g2.getStrWidth(line2);
+  int line2X = (128 - line2Width) / 2;
+  u8g2.drawStr(line2X, 54, line2);
 
   // // Draw a frame box around the border edges to verify layout scaling
   u8g2.drawFrame(0, 0, 128, 64);
@@ -230,7 +236,7 @@ void setup() {
   u8g2.sendBuffer(); // Push data from RAM to physical display
   Serial.println("Display refresh complete.");
 
-  delay(1000);
+  delay(2000);
   setNewGame();
 }
 
@@ -656,21 +662,21 @@ void setNewGame() {
   // Test pattern to see if memory maps correctly
   u8g2.clearBuffer(); // Clear internal memory buffer
 
-  // Select a large, readable font (height: ~24px)
+  // Line 1:
+  // u8g2.setFont(u8g2_font_pressstart2p_8f);
+  u8g2.setFont(u8g2_font_ncenB10_tr);
+  u8g2.drawStr(8, 22, "PLAYER 1");
+
+  // Line 2:
   u8g2.setFont(u8g2_font_ncenB18_tr);
-
-  // Line 1: "Color" (X: centered at 32, Y: baseline at 28)
-  u8g2.drawStr(39, 28, "New");
-
-  // Line 2: "Shooter" (X: centered at 18, Y: baseline at 58)
-  u8g2.drawStr(30, 58, "Game");
+  u8g2.drawStr(6, 52, "READY?");
 
   // // Draw a frame box around the border edges to verify layout scaling
   u8g2.drawFrame(0, 0, 128, 64);
 
   u8g2.sendBuffer(); // Push data from RAM to physical display
 
-  delay(500);
+  delay(2000);
   drawGameStats(record, score, health);
 
   // Prevent shooting at start
