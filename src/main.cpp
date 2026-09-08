@@ -672,6 +672,9 @@ void setNewGame() {
 
   delay(500);
   drawGameStats(record, score, health);
+
+  // Prevent shooting at start
+  greenTriggered = false;
 }
 
 void newRecord() {
