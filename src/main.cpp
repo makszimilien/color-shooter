@@ -144,7 +144,6 @@ void setNewGame();
 void newRecord();
 void checkDualButtonPress();
 void nukeThemFromOrbit();
-void drawNukeWipe(int pos, CRGBW color);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 30;
@@ -774,7 +773,7 @@ void nukeThemFromOrbit() {
 
   FastLED.setBrightness(200);
 
-  // Wipe
+  // Wipe the stripe
   for (int i = 0; i < NUM_LEDS; i += 2) {
     leds[i] = pureWhite;
     if (i + 1 < NUM_LEDS)
@@ -811,19 +810,4 @@ void nukeThemFromOrbit() {
   targetGeneratorTicker.resume();
 
   Serial.println("Nuke complete. Game resumed.");
-}
-
-// Helper to draw a 'color wipe' starting from leds[0] during the nuke
-void drawNukeWipe(int pos, CRGBW color) {
-
-  // Draw the 'head' of the shockwave at maximum brightness at leds[0]
-  leds[0] = {255, 255, 255, 255}; // Blinding core
-
-  // Draw the expanded area behind the core
-  for (int i = 1; i <= pos; i++) {
-    if (i < NUM_LEDS) {
-      leds[i] = color;
-    }
-  }
-  FastLED.show();
 }
