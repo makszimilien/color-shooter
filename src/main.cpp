@@ -72,7 +72,7 @@ uint16_t speedDivider = 10;
 unsigned long lastSpeedUpdate = 0;
 
 // --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
-const unsigned long DEBOUNCE_DELAY_US = 300000; // 500ms debounce window
+const unsigned long DEBOUNCE_DELAY_US = 250000;
 volatile unsigned long lastRedTime =
     0; // Stores last execution timestamp for Red ISR
 volatile unsigned long lastGreenTime =
