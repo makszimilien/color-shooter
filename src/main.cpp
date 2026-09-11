@@ -61,9 +61,6 @@ struct object {
 // --- GAME OBJECTS & STATE ---
 const byte NUM_TARGETS = 10;
 const byte NUM_BULLETS = 10;
-volatile bool redTriggered = false;
-volatile bool greenTriggered = false;
-volatile bool blueTriggered = false;
 byte health = 5;
 int score = 0;
 int record = 0;
@@ -71,7 +68,20 @@ bool gameOver = false;
 uint16_t speedDivider = 10;
 unsigned long lastSpeedUpdate = 0;
 
-// --- DEBOUNCE CONFIGURATION (MICROSECONDS) ---
+// Target array initialization
+object targets[NUM_TARGETS];
+
+// Bullet pool initialization
+object bullets[NUM_BULLETS];
+
+// FastLED frame buffer
+CRGBW leds[NUM_LEDS];
+
+// --- INPUT HANDLING
+volatile bool redTriggered = false;
+volatile bool greenTriggered = false;
+volatile bool blueTriggered = false;
+// DEBOUNCE CONFIGURATION (MICROSECONDS) ---
 const unsigned long DEBOUNCE_DELAY_US = 250000;
 volatile unsigned long lastRedTime =
     0; // Stores last execution timestamp for Red ISR
@@ -80,13 +90,10 @@ volatile unsigned long lastGreenTime =
 volatile unsigned long lastBlueTime =
     0; // Stores last execution timestamp for Blue ISR
 
-// Target array initialization
-object targets[NUM_TARGETS];
-
-// Bullet pool initialization
-object bullets[NUM_BULLETS];
-
-CRGBW leds[NUM_LEDS]; // FastLED frame buffer
+// DUAL-PRESS CONFIGURATION ---
+const unsigned long HOLD_DURATION_US = 500000;
+unsigned long dualPressStartTime = 0;
+bool dualPressActive = false;
 
 // --- AUDIO MULTICORE CONTROL STRUCTURE ---
 struct AudioRequest {
@@ -135,6 +142,9 @@ void drawGameOverScreen(int finalScore);
 void updateSpeed();
 void setNewGame();
 void newRecord();
+void checkDualButtonPress();
+void nukeThemFromOrbit();
+void drawNukeWipe(int pos, CRGBW color);
 
 // --- ASYNCHRONOUS TIMING ENGINE (TickTwo) ---
 const uint32_t BASE_INTERVAL_MS = 30;
@@ -251,6 +261,9 @@ void loop() {
     ledTicker.update();
     targetGeneratorTicker.update();
 
+    // Evaluate simultaneous dual-button hold state
+    checkDualButtonPress();
+
     // Process deferred button interactions flagged by hardware ISRs
     if (redTriggered)
       fire(CRGB::Red);
@@ -361,6 +374,8 @@ void updateBullet() {
 
       // Optimize check: Only process deep tracking matching logic if target LED
       // element is occupied
+
+      // FIX THIS! Check if target is active instead
       if (leds[bullets[i].position].r != 0 ||
           leds[bullets[i].position].g != 0 ||
           leds[bullets[i].position].b != 0) {
@@ -709,4 +724,106 @@ void newRecord() {
   u8g2.drawFrame(0, 0, 128, 64);
 
   u8g2.sendBuffer();
+}
+
+void checkDualButtonPress() {
+  // Read active-low states directly from hardware pins
+  bool redPressed = (digitalRead(RED_PIN) == LOW);
+  bool bluePressed = (digitalRead(BLUE_PIN) == LOW);
+
+  if (redPressed && bluePressed) {
+    if (!dualPressActive) {
+      // Start timing the simultaneous press
+      dualPressStartTime = esp_timer_get_time();
+      dualPressActive = true;
+    } else {
+      // Evaluate held duration
+      if (esp_timer_get_time() - dualPressStartTime >= HOLD_DURATION_US) {
+
+        // Execute Special Function Action Here
+        nukeThemFromOrbit();
+
+        // Clear ISR flags so bullets don't fire when buttons are released
+        redTriggered = false;
+        blueTriggered = false;
+
+        // Reset timer state / add coarse delay to prevent repeated triggers
+        dualPressActive = false;
+        dualPressStartTime = 0;
+      }
+    }
+  } else {
+    // Reset state immediately if either button is released early
+    dualPressActive = false;
+  }
+}
+
+void nukeThemFromOrbit() {
+
+  Serial.println("Nuke trigged");
+
+  // Temporary stop tickers so they don't interfere with the blocking animation
+  targetTicker.pause();
+  bulletTicker.pause();
+  ledTicker.pause();
+  targetGeneratorTicker.pause();
+
+  CRGBW pureWhite = {0, 0, 0, 255}; // (G, R, B, W)
+  // // Start from LED[0] and push the fire/heat up the strip
+  int stepDelay = 50; // Speed of expansion (lower is faster)
+
+  FastLED.setBrightness(200);
+
+  // Wipe
+  for (int i = 0; i < NUM_LEDS; i += 2) {
+    leds[i] = pureWhite;
+    if (i + 1 < NUM_LEDS)
+      leds[i + 1] = pureWhite;
+
+    leds[0] = {255, 255, 255, 255}; // Blinding core
+    FastLED.show();
+    delayMicroseconds(stepDelay);
+  }
+
+  playSound(shootingSound,
+            shootingSoundLen); // Replace with nuke sound eventually
+
+  // Deactivate all targets/bullets
+  // Counting points to be added
+  for (int i = 0; i < NUM_TARGETS; i++) {
+    targets[i].active = false;
+  }
+  for (int i = 0; i < NUM_BULLETS; i++) {
+    bullets[i].active = false;
+  }
+  // Draw HUD update to show potential score change (optional)
+  drawGameStats(record, score, health);
+
+  // Restore game brightness and clean up buffer
+  FastLED.setBrightness(60);
+  memset(leds, 0, sizeof(leds));
+  FastLED.show();
+
+  // Resume game engines
+  targetTicker.resume();
+  bulletTicker.resume();
+  ledTicker.resume();
+  targetGeneratorTicker.resume();
+
+  Serial.println("Nuke complete. Game resumed.");
+}
+
+// Helper to draw a 'color wipe' starting from leds[0] during the nuke
+void drawNukeWipe(int pos, CRGBW color) {
+
+  // Draw the 'head' of the shockwave at maximum brightness at leds[0]
+  leds[0] = {255, 255, 255, 255}; // Blinding core
+
+  // Draw the expanded area behind the core
+  for (int i = 1; i <= pos; i++) {
+    if (i < NUM_LEDS) {
+      leds[i] = color;
+    }
+  }
+  FastLED.show();
 }
