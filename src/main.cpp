@@ -67,6 +67,7 @@ int record = 0;
 bool gameOver = false;
 uint16_t speedDivider = 10;
 unsigned long lastSpeedUpdate = 0;
+unsigned long speedUpDelay = 10000000;
 
 // Target array initialization
 object targets[NUM_TARGETS];
@@ -635,11 +636,11 @@ void drawGameOverScreen(int finalScore) {
 
 void updateSpeed() {
   // Check if 10,000 ms (10 seconds) have passed and speedDivider is above 1
-  if (millis() - lastSpeedUpdate >= 10000) {
+  if (esp_timer_get_time() - lastSpeedUpdate >= speedUpDelay) {
     if (speedDivider > 1) {
       speedDivider--;
     }
-    lastSpeedUpdate = millis(); // Reset timer
+    lastSpeedUpdate = esp_timer_get_time(); // Reset timer
   }
 }
 
