@@ -62,6 +62,7 @@ struct object {
 const byte NUM_TARGETS = 10;
 const byte NUM_BULLETS = 10;
 byte health = 5;
+byte nukes = 4;
 int score = 0;
 int record = 0;
 bool gameOver = false;
@@ -138,7 +139,7 @@ void playSound(const unsigned char *soundArray, uint32_t soundLen);
 void setTargetSpeed(uint16_t divider);
 int loadHighScore();
 bool saveHighScore(int newScore);
-void drawGameStats(int record, int score, int health);
+void drawGameStats(int record, int score, int health, int nukes);
 void drawGameOverScreen(int finalScore);
 void updateSpeed();
 void setNewGame();
@@ -359,7 +360,7 @@ void updateTarget() {
       else {
         targets[i].active = false; // Flag objective missed or processed
         health--;
-        drawGameStats(record, score, health);
+        drawGameStats(record, score, health, nukes);
       }
     }
   }
@@ -386,7 +387,7 @@ void updateBullet() {
             bullets[i].position = 0;
             bullets[i].active = false;
             score += 10 / speedDivider;
-            drawGameStats(record, score, health);
+            drawGameStats(record, score, health, nukes);
           } else {
             // Terminate bullet entity if color check comparison resolves
             // false
@@ -440,6 +441,7 @@ void updateLeds() {
 
 // --- INTERRUPT SERVICE ROUTINES (Cached via IRAM_ATTR for maximum execution
 // speed) ---
+// https://github.com/espressif/arduino-esp32/issues/1111
 void IRAM_ATTR triggerRed() {
   if (digitalRead(RED_PIN) == LOW) {
     unsigned long currentTime = esp_timer_get_time(); // Microseconds timestamp
@@ -576,7 +578,7 @@ bool saveHighScore(int newScore) {
 }
 
 // Function to render the HUD / Game Stats
-void drawGameStats(int record, int score, int health) {
+void drawGameStats(int record, int score, int health, int nukes) {
   u8g2.clearBuffer();
 
   // Use a clean, compact font (approx. 14px height)
@@ -599,10 +601,17 @@ void drawGameStats(int record, int score, int health) {
   // Switch font
   u8g2.setFont(u8g2_font_open_iconic_human_1x_t);
 
-  int startX = 60;
   for (int i = 0; i < health; i++) {
-    u8g2.drawGlyph(startX + (i * 10), 57, 0x0042);
+    u8g2.drawGlyph(60 + (i * 10), 57, 0x0042);
   }
+
+  // Nukes
+  // Switch font
+  u8g2.setFont(u8g2_font_open_iconic_embedded_1x_t);
+  for (int i = 0; i < nukes; i++) {
+    u8g2.drawGlyph(115, 14 + (i * 10), 0x004F);
+  }
+
   u8g2.drawFrame(0, 0, 128, 64);
   u8g2.sendBuffer();
 }
@@ -684,7 +693,7 @@ void setNewGame() {
   u8g2.sendBuffer(); // Push data from RAM to physical display
 
   delay(2000);
-  drawGameStats(record, score, health);
+  drawGameStats(record, score, health, nukes);
 
   // Prevent shooting at start
   greenTriggered = false;
@@ -794,7 +803,7 @@ void nukeThemFromOrbit() {
     bullets[i].position = 0;
   }
   // Draw HUD update to show potential score change (optional)
-  drawGameStats(record, score, health);
+  drawGameStats(record, score, health, nukes);
 
   // Restore game brightness and clean up buffer
   FastLED.setBrightness(60);
