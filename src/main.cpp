@@ -371,41 +371,33 @@ void updateBullet() {
     if (bullets[i].active == true && bullets[i].position > 0 &&
         bullets[i].position < NUM_LEDS) {
 
-      // Optimize check: Only process deep tracking matching logic if target LED
-      // element is occupied
-
-      // FIX THIS! Check if target is active instead
-      if (leds[bullets[i].position].r != 0 ||
-          leds[bullets[i].position].g != 0 ||
-          leds[bullets[i].position].b != 0) {
-        for (int j = 0; j < NUM_TARGETS; j++) {
-          // Check current position index or adjacent cell for reliable
-          // fast-moving overlap checks
-          if (targets[j].position == bullets[i].position ||
-              targets[j].position == bullets[i].position - 1) {
-            // Verify structural color criteria matching rules
-            if (targets[j].color == bullets[i].color) {
-              targets[j].active = false;
-              targets[j].color = CRGB::Black;
-              targets[j].position = NUM_LEDS;
-              bullets[i].position = 0;
-              bullets[i].active = false;
-              score += 10 / speedDivider;
-              drawGameStats(record, score, health);
-            } else {
-              // Terminate bullet entity if color check comparison resolves
-              // false
-              bullets[i].position = 0;
-              bullets[i].active = false;
-              targets[j].color = randomTargetColor();
-            }
+      for (int j = 0; j < NUM_TARGETS; j++) {
+        // Check current position index or adjacent cell for reliable
+        // fast-moving overlap checks
+        if ((targets[j].position == bullets[i].position ||
+             targets[j].position == bullets[i].position - 1) &&
+            targets[j].active) {
+          // Verify structural color criteria matching rules
+          if (targets[j].color == bullets[i].color) {
+            targets[j].active = false;
+            targets[j].color = CRGB::Black;
+            targets[j].position = NUM_LEDS;
+            bullets[i].position = 0;
+            bullets[i].active = false;
+            score += 10 / speedDivider;
+            drawGameStats(record, score, health);
+          } else {
+            // Terminate bullet entity if color check comparison resolves
+            // false
+            bullets[i].position = 0;
+            bullets[i].active = false;
+            targets[j].color = randomTargetColor();
           }
         }
       }
       bullets[i].position++;
-    } else {
+    } else
       bullets[i].active = false;
-    }
   }
 }
 
@@ -790,10 +782,15 @@ void nukeThemFromOrbit() {
   // Deactivate all targets/bullets
   // Counting points to be added
   for (int i = 0; i < NUM_TARGETS; i++) {
+    if (targets[i].active) {
+      score += 10 / speedDivider;
+    }
     targets[i].active = false;
+    targets[i].position = NUM_LEDS;
   }
   for (int i = 0; i < NUM_BULLETS; i++) {
     bullets[i].active = false;
+    bullets[i].position = 0;
   }
   // Draw HUD update to show potential score change (optional)
   drawGameStats(record, score, health);
