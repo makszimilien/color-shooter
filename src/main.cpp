@@ -389,10 +389,9 @@ void updateBullet() {
             bullets[i].active = false;
             score += 10 / speedDivider;
             while (score - lastNukeScore >= 50) {
-              if (nukes <= 4) {
+              if (nukes <= 4)
                 nukes++;
-                lastNukeScore += 50; // Advance threshold by 50
-              }
+              lastNukeScore += 50; // Advance threshold by 50
             }
             drawGameStats(record, score, health, nukes);
           } else {
@@ -807,10 +806,9 @@ void nukeThemFromOrbit() {
     if (targets[i].active) {
       score += 10 / speedDivider;
       while (score - lastNukeScore >= 50) {
-        if (nukes <= 4) {
+        if (nukes <= 4)
           nukes++;
-          lastNukeScore += 50; // Advance threshold by 50
-        }
+        lastNukeScore += 50; // Advance threshold by 50
       }
     }
     targets[i].active = false;
