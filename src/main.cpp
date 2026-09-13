@@ -62,7 +62,8 @@ struct object {
 const byte NUM_TARGETS = 10;
 const byte NUM_BULLETS = 10;
 byte health = 5;
-byte nukes = 4;
+byte nukes = 1;
+int lastNukeScore = 0;
 int score = 0;
 int record = 0;
 bool gameOver = false;
@@ -387,6 +388,10 @@ void updateBullet() {
             bullets[i].position = 0;
             bullets[i].active = false;
             score += 10 / speedDivider;
+            while (score - lastNukeScore >= 50) {
+              nukes++;
+              lastNukeScore += 50; // Advance threshold by 50
+            }
             drawGameStats(record, score, health, nukes);
           } else {
             // Terminate bullet entity if color check comparison resolves
@@ -657,6 +662,8 @@ void setNewGame() {
 
   health = 5;
   score = 0;
+  byte nukes = 1;
+  int lastNukeScore = 0;
   gameOver = false;
   speedDivider = 10;
   setTargetSpeed(speedDivider);
@@ -696,7 +703,9 @@ void setNewGame() {
   drawGameStats(record, score, health, nukes);
 
   // Prevent shooting at start
+  redTriggered = false;
   greenTriggered = false;
+  blueTriggered = false;
 }
 
 void newRecord() {
@@ -742,7 +751,8 @@ void checkDualButtonPress() {
       if (esp_timer_get_time() - dualPressStartTime >= HOLD_DURATION_US) {
 
         // Execute Special Function Action Here
-        nukeThemFromOrbit();
+        if (nukes > 0)
+          nukeThemFromOrbit();
 
         // Clear ISR flags so bullets don't fire when buttons are released
         redTriggered = false;
@@ -794,6 +804,10 @@ void nukeThemFromOrbit() {
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active) {
       score += 10 / speedDivider;
+      while (score - lastNukeScore >= 50) {
+        nukes++;
+        lastNukeScore += 50; // Advance threshold by 50
+      }
     }
     targets[i].active = false;
     targets[i].position = NUM_LEDS;
@@ -802,6 +816,9 @@ void nukeThemFromOrbit() {
     bullets[i].active = false;
     bullets[i].position = 0;
   }
+
+  nukes--;
+
   // Draw HUD update to show potential score change (optional)
   drawGameStats(record, score, health, nukes);
 
