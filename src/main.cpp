@@ -389,8 +389,10 @@ void updateBullet() {
             bullets[i].active = false;
             score += 10 / speedDivider;
             while (score - lastNukeScore >= 50) {
-              nukes++;
-              lastNukeScore += 50; // Advance threshold by 50
+              if (nukes <= 4) {
+                nukes++;
+                lastNukeScore += 50; // Advance threshold by 50
+              }
             }
             drawGameStats(record, score, health, nukes);
           } else {
@@ -783,7 +785,7 @@ void nukeThemFromOrbit() {
   // // Start from LED[0] and push the fire/heat up the strip
   int stepDelay = 50; // Speed of expansion (lower is faster)
 
-  FastLED.setBrightness(200);
+  FastLED.setBrightness(100);
 
   // Wipe the stripe
   for (int i = 0; i < NUM_LEDS; i += 2) {
@@ -805,8 +807,10 @@ void nukeThemFromOrbit() {
     if (targets[i].active) {
       score += 10 / speedDivider;
       while (score - lastNukeScore >= 50) {
-        nukes++;
-        lastNukeScore += 50; // Advance threshold by 50
+        if (nukes <= 4) {
+          nukes++;
+          lastNukeScore += 50; // Advance threshold by 50
+        }
       }
     }
     targets[i].active = false;
