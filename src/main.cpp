@@ -388,10 +388,10 @@ void updateBullet() {
             bullets[i].position = 0;
             bullets[i].active = false;
             score += 10 / speedDivider;
-            while (score - lastNukeScore >= 50) {
+            while (score - lastNukeScore >= 300 / speedDivider) {
               if (nukes <= 4)
                 nukes++;
-              lastNukeScore += 50; // Advance threshold by 50
+              lastNukeScore += 300; // Advance threshold by 50
             }
             drawGameStats(record, score, health, nukes);
           } else {
@@ -797,18 +797,18 @@ void nukeThemFromOrbit() {
     delayMicroseconds(stepDelay);
   }
 
-  playSound(shootingSound,
-            shootingSoundLen); // Replace with nuke sound eventually
+  playSound(nukeSound,
+            nukeSoundLen); // Replace with nuke sound eventually
 
   // Deactivate all targets/bullets
   // Counting points to be added
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (targets[i].active) {
       score += 10 / speedDivider;
-      while (score - lastNukeScore >= 50) {
+      while (score - lastNukeScore >= 300 / speedDivider) {
         if (nukes <= 4)
           nukes++;
-        lastNukeScore += 50; // Advance threshold by 50
+        lastNukeScore += 300; // Advance threshold by 50
       }
     }
     targets[i].active = false;
