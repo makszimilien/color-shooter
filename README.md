@@ -29,7 +29,8 @@ Everything you need to build your own cabinet or handheld console is included ri
 
 ## 💡 Tips for the Build
 
-* 🧪 **LED Strip Mounting:** Use silicone glue (silicone sealant) to securely fasten the LED strip to the mounting base.
+* **LED Strip Mounting:** Use silicone glue (silicone sealant) to securely fasten the LED strip to the mounting base.
+* **Component Sourcing:** Some items in the Bill of Materials are linked to a local Hungarian webshop, but all components are standard and can easily be sourced globally from Amazon, AliExpress, or your electronic supplier of choice.
 
 ---
 
@@ -39,13 +40,16 @@ Here is everything you need to source to build the setup:
 
 | Item Description | Quantity | Link |
 | :--- | :---: | :--- |
-| **ESP32 Development Board** (NodeMCU-32S or equivalent) | 1 | [Link Placeholder](https://example.com) |
-| **SK6812 RGBW LED Strip** (60/144 LEDs/m, 71 LEDs used) | 1 | [Link Placeholder](https://example.com) |
-| **SH1106 / SSD1306 0.96" OLED Display** (I2C) | 1 | [Link Placeholder](https://example.com) |
-| **MAX98357A I2S Audio Amplifier Module** | 1 | [Link Placeholder](https://example.com) |
-| **3W 8-Ohm Mini Speaker** | 1 | [Link Placeholder](https://example.com) |
-| **Arcade Push Buttons** (Red, Green, Blue) | 3 | [Link Placeholder](https://example.com) |
-| **5V Power Supply / USB-C Breakout** | 1 | [Link Placeholder](https://example.com) |
+| **ESP32-WROOM Development Board** (38-pin version) | 1 | [Link](https://www.aliexpress.com/item/1005004685935016.html) |
+| **SK6812 LED Strip** (144 LEDs/m, IP67, RGBNW, 71 LEDs used) | 1 | [Link](https://www.aliexpress.com/item/32865540773.html) |
+| **SH1106 1.3" OLED Display** (I2C, 128X64p) | 1 | [Link](https://www.aliexpress.com/item/1005008401282007.html) |
+| **MAX98357A I2S Audio Amplifier Module** | 1 | [Link](https://www.aliexpress.com/item/1005011822741798.html) |
+| **Mini Speaker** (8Ohm, 2W, 20x35mm) | 1 | [Link](https://www.aliexpress.com/item/1005006358049156.html) |
+| **Push Buttons** (16mm, SPST-NO, Red, Green, Blue) | 3 | [Link](https://www.hestore.hu/prod_10028248.html) |
+| **Prototype PCB** (83x54mm)| 1 | [Link](https://www.hestore.hu/prod_10043091.html) |
+| **Self Tapping Screws** (M2, Cross Flat Head)| 1 | [Link](https://www.aliexpress.com/item/1005001870799002.html) |
+| **Battery Holder** (1x18650, With Wire Lead)| 1 | [Link](https://www.aliexpress.com/item/1005013018876338.html) |
+| **18650 Battery** | 1 ||
 
 ---
 
