@@ -38,19 +38,34 @@ Everything you need to build your own cabinet or handheld console is included ri
 
 Here is everything you need to source to build the setup:
 
+(I used these, you may need to find alternatives for a few of them.)
+
 | Item Description | Quantity | Link |
 | :--- | :---: | :--- |
-| **ESP32-WROOM Development Board** (38-pin version) | 1 | [Link](https://www.aliexpress.com/item/1005004685935016.html) |
-| **SK6812 LED Strip** (144 LEDs/m, IP67, RGBNW, 71 LEDs used) | 1 | [Link](https://www.aliexpress.com/item/32865540773.html) |
-| **SH1106 1.3" OLED Display** (I2C, 128X64p) | 1 | [Link](https://www.aliexpress.com/item/1005008401282007.html) |
-| **MAX98357A I2S Audio Amplifier Module** | 1 | [Link](https://www.aliexpress.com/item/1005011822741798.html) |
-| **Mini Speaker** (8Ohm, 2W, 20x35mm) | 1 | [Link](https://www.aliexpress.com/item/1005006358049156.html) |
-| **Push Buttons** (16mm, SPST-NO, Red, Green, Blue) | 3 | [Link](https://www.hestore.hu/prod_10028248.html) |
-| **Prototype PCB** (83x54mm)| 1 | [Link](https://www.hestore.hu/prod_10043091.html) |
-| **Self Tapping Screws** (M2, Cross Flat Head)| 1 | [Link](https://www.aliexpress.com/item/1005001870799002.html) |
-| **Battery Holder** (1x18650, With Wire Lead)| 1 | [Link](https://www.aliexpress.com/item/1005013018876338.html) |
-| **18650 Battery** | 1 ||
-
+| **ESP32-WROOM Development Board** (38-pin version) | 1pc | [Link](https://www.aliexpress.com/item/1005004685935016.html) |
+| **SK6812 LED Strip** (144 LEDs/m, IP67, RGBNW, 71 LEDs used) | 1m | [Link](https://www.aliexpress.com/item/32865540773.html) |
+| **SH1106 1.3" OLED Display** (I2C, 128X64p) | 1pc | [Link](https://www.aliexpress.com/item/1005008401282007.html) |
+| **MAX98357A I2S Audio Amplifier Module** | 1pc | [Link](https://www.aliexpress.com/item/1005011822741798.html) |
+| **Mini Speaker** (8Ohm, 2W, 20x35mm) | 1pc | [Link](https://www.aliexpress.com/item/1005006358049156.html) |
+| **Push Buttons** (16mm, SPST-NO, Red) | 1pc | [Link](https://www.hestore.hu/prod_10028248.html) |
+| **Push Buttons** (16mm, SPST-NO, Green) | 1pc | [Link](https://www.hestore.hu/prod_10047871.html) |
+| **Push Buttons** (16mm, SPST-NO, Blue) | 1pc | [Link](https://www.hestore.hu/prod_10047873.html) |
+| **Prototype PCB** (83x54mm)| 1pc | [Link](https://www.hestore.hu/prod_10043091.html) |
+| **Pin Header** (Female, 20p, 2.54mm)| 2pc | [Link](https://www.aliexpress.com/item/1005003610378386.html) |
+| **Self Tapping Screws** (M2, Cross Flat Head)| 1 pack | [Link](https://www.aliexpress.com/item/1005001870799002.html) |
+| **Battery Holder** (1x18650, With Wire Lead)| 1pc | [Link](https://www.aliexpress.com/item/1005013018876338.html) |
+| **INR18650-30Q Battery** (3000mAh)| 1pc |[Link](https://thebatteryshop.eu/Samsung-INR18650-30Q-Li-Ion-battery-cell)|
+| **In-line Fuse Holder** (5x20mm)| 1pc | [Link](https://www.aliexpress.com/item/1005013229969616.html) |
+| **Fuse** (5x20mm, F500mA)| 1pc |[Link](https://www.aliexpress.com/item/1005005215746694.html)|
+| **TP4056 Charger Module** (Type-C)| 1pc | [Link](https://www.aliexpress.com/item/1005007791701714.html) |
+| **Rocker Switch** (SPST, 21x15mm)| 1pc | [Link](https://www.aliexpress.com/item/32933150164.html) |
+| **MT3608 DC/DC Converter** (!Set to 5V)| 1pc | [Link](https://www.aliexpress.com/item/1005007626816920.html) |
+| **LS-BIDI-4 Level Shifter** (4-Channel)| 1pc | [Link](https://www.aliexpress.com/item/1005012491089335.html) |
+| **Wires and Various Passive Components** (See Schematics) || |
+| **Filament of Choice** (~300g) || |
+| **Silicone Glue** (Clear) || |
+| **Heat Shrink Tube** (>18mm) || |
+| **Dupont Connector** (Female, 4p) *(Optional)*|| |
 ---
 
 ## 🛠️ Software Setup
