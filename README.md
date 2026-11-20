@@ -39,8 +39,6 @@ Everything you need to build your own handheld console is included right here in
 
 Here is everything you need to source to build the setup:
 
-(I used these, you may need to find alternatives for a few of them.)
-
 | Item Description | Quantity | Link |
 | :--- | :---: | :--- |
 | **ESP32-WROOM Development Board** (38-pin version) | 1pc | [Link](https://www.aliexpress.com/item/1005004685935016.html) |
