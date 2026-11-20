@@ -30,8 +30,9 @@ Everything you need to build your own handheld console is included right here in
 
 ## 💡 Tips for the Build
 
-* **LED Strip Mounting:** Use silicone glue (silicone sealant) to securely fasten the LED strip to the mounting base.
-* **Component Sourcing:** Some items in the Bill of Materials are linked to a local Hungarian webshop, but all components are standard and can easily be sourced globally from Amazon, AliExpress, or your electronic supplier of choice.
+- **3D Print Tolerances:** The dovetail joints might need slight sanding or scaling adjustments depending on your 3D printer's dimensional accuracy.
+- **LED Strip Mounting:** Use silicone glue (silicone sealant) to securely fasten the LED strip to the mounting base.
+- **Component Sourcing:** Some items in the Bill of Materials are linked to a local Hungarian webshop, but all components are standard and can easily be sourced globally from Amazon, AliExpress, or your electronic supplier of choice.
 
 ---
 
