@@ -100,14 +100,15 @@ bool dualPressActive = false;
 
 // --- AUDIO MULTICORE CONTROL STRUCTURE ---
 struct AudioRequest {
-  const unsigned char
-      *sampleArray;      // Pointer to target audio payload in PROGMEM
-  uint32_t sampleLength; // Byte size of the payload array
-  volatile bool pending; // Flag notifying Core 0 that a new sound is requested
+  const unsigned char *sampleArray = nullptr;
+  uint32_t sampleLength = 0;
+  bool isInterruptible = true;
+  volatile bool pending = false;
 };
 
 // Shared audio command pipeline instance
-volatile AudioRequest nextAudio = {nullptr, 0, false};
+volatile AudioRequest nextAudio;
+volatile bool isCurrentInterruptible = true;
 
 // --- ESP32-AUDIO-I2S OBJECT POINTERS ---
 AudioGeneratorWAV *wav = nullptr;
@@ -136,7 +137,8 @@ void fire(CRGB color);
 void generateTarget();
 CRGB randomTargetColor();
 void AudioLoopTask(void *pvParameters);
-void playSound(const unsigned char *soundArray, uint32_t soundLen);
+void playSound(const unsigned char *soundArray, uint32_t soundLen,
+               bool interruptible);
 void setTargetSpeed(uint16_t divider);
 int loadHighScore();
 bool saveHighScore(int newScore);
@@ -207,7 +209,7 @@ void setup() {
 
   Serial.println(
       "System initialized safely. Static memory architecture active.");
-  playSound(startSound, startSoundLen);
+  playSound(startSound, startSoundLen, false);
 
   // Set up display
   // Initialize the I2C bus with your explicit pins BEFORE calling display.begin
@@ -292,18 +294,27 @@ void loop() {
 }
 
 // --- AUDIO DISPATCHER (Thread-Safe API running on Core 1) ---
-void playSound(const unsigned char *soundArray, uint32_t soundLen) {
+void playSound(const unsigned char *soundArray, uint32_t soundLen,
+               bool interruptible = true) {
   portENTER_CRITICAL(&audioMux);
+
+  // Block new sounds if a non-interruptible sound is queued or currently
+  // running
+  if (!isCurrentInterruptible && (nextAudio.pending || wav->isRunning())) {
+    portEXIT_CRITICAL(&audioMux);
+    return;
+  }
+
   nextAudio.sampleArray = soundArray;
   nextAudio.sampleLength = soundLen;
+  nextAudio.isInterruptible = interruptible;
   nextAudio.pending = true;
+
   portEXIT_CRITICAL(&audioMux);
 }
 
 // --- CORE 0 AUDIO TASK RUNTIME ---
 void AudioLoopTask(void *pvParameters) {
-  // Thread-local references tracking active track context within Core 0
-  // execution loop
   const unsigned char *currentTrack = nullptr;
   uint32_t currentLen = 0;
 
@@ -316,7 +327,9 @@ void AudioLoopTask(void *pvParameters) {
     if (nextAudio.pending) {
       currentTrack = nextAudio.sampleArray;
       currentLen = nextAudio.sampleLength;
-      nextAudio.pending = false; // Acknowledge dynamic request
+      isCurrentInterruptible =
+          nextAudio.isInterruptible; // Lock/unlock interruptibility
+      nextAudio.pending = false;     // Acknowledge dynamic request
       localTrigger = true;
     }
     portEXIT_CRITICAL(&audioMux);
@@ -333,15 +346,17 @@ void AudioLoopTask(void *pvParameters) {
       wav->begin(file, out);
     }
 
-    bool running = false;
-    portENTER_CRITICAL(&audioMux);
-    running = wav->isRunning();
-    portEXIT_CRITICAL(&audioMux);
+    bool running = wav->isRunning();
 
     // Yield control loops cleanly when decoding audio or waiting idle
     if (running) {
       if (!wav->loop()) {
         wav->stop();
+
+        // Playback finished naturally: re-allow future sounds to interrupt
+        portENTER_CRITICAL(&audioMux);
+        isCurrentInterruptible = true;
+        portEXIT_CRITICAL(&audioMux);
       }
     } else {
       vTaskDelay(
@@ -797,8 +812,8 @@ void nukeThemFromOrbit() {
     delayMicroseconds(stepDelay);
   }
 
-  playSound(nukeSound,
-            nukeSoundLen); // Replace with nuke sound eventually
+  playSound(nukeSound, nukeSoundLen,
+            false); // Replace with nuke sound eventually
 
   // Deactivate all targets/bullets
   // Counting points to be added
