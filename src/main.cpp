@@ -95,8 +95,10 @@ volatile unsigned long lastBlueTime =
 
 // DUAL-PRESS CONFIGURATION ---
 const unsigned long HOLD_DURATION_US = 500000;
+const unsigned long POST_NUKE_LOCKOUT_US = 500000; // Cooldown after nuke
 unsigned long dualPressStartTime = 0;
 bool dualPressActive = false;
+volatile unsigned long inputLockoutUntil = 0;
 
 // --- AUDIO MULTICORE CONTROL STRUCTURE ---
 struct AudioRequest {
@@ -464,8 +466,11 @@ void updateLeds() {
 // speed) ---
 // https://github.com/espressif/arduino-esp32/issues/1111
 void IRAM_ATTR triggerRed() {
+  unsigned long currentTime = esp_timer_get_time();
+  if (currentTime < inputLockoutUntil)
+    return; // Ignore during post-nuke lockout
+
   if (digitalRead(RED_PIN) == LOW) {
-    unsigned long currentTime = esp_timer_get_time(); // Microseconds timestamp
     if (currentTime - lastRedTime > DEBOUNCE_DELAY_US) {
       redTriggered = true;
       lastRedTime = currentTime;
@@ -474,8 +479,11 @@ void IRAM_ATTR triggerRed() {
 }
 
 void IRAM_ATTR triggerGreen() {
+  unsigned long currentTime = esp_timer_get_time();
+  if (currentTime < inputLockoutUntil)
+    return;
+
   if (digitalRead(GREEN_PIN) == LOW) {
-    unsigned long currentTime = esp_timer_get_time();
     if (currentTime - lastGreenTime > DEBOUNCE_DELAY_US) {
       greenTriggered = true;
       lastGreenTime = currentTime;
@@ -484,8 +492,11 @@ void IRAM_ATTR triggerGreen() {
 }
 
 void IRAM_ATTR triggerBlue() {
+  unsigned long currentTime = esp_timer_get_time();
+  if (currentTime < inputLockoutUntil)
+    return;
+
   if (digitalRead(BLUE_PIN) == LOW) {
-    unsigned long currentTime = esp_timer_get_time();
     if (currentTime - lastBlueTime > DEBOUNCE_DELAY_US) {
       blueTriggered = true;
       lastBlueTime = currentTime;
@@ -843,6 +854,12 @@ void nukeThemFromOrbit() {
   FastLED.setBrightness(60);
   memset(leds, 0, sizeof(leds));
   FastLED.show();
+
+  // Set post-nuke input cooldown and clear any buffered button triggers
+  inputLockoutUntil = esp_timer_get_time() + POST_NUKE_LOCKOUT_US;
+  redTriggered = false;
+  greenTriggered = false;
+  blueTriggered = false;
 
   // Resume game engines
   targetTicker.resume();
