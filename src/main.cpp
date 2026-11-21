@@ -28,7 +28,6 @@ struct CRGBW {
 #include <TickTwo.h>
 #include <U8g2lib.h>
 #include <Wire.h>
-#include <vector>
 
 // JSON file source
 const char *JSON_FILE = "/data.json";
