@@ -531,10 +531,22 @@ void fire(CRGB color) {
 
 // GENERATOR MECHANIC: Recycle and reset an inactive target node
 void generateTarget() {
+  int maxPos = -1;
+
+  // Find the highest position among all currently active targets
+  for (int i = 0; i < NUM_TARGETS; i++) {
+    if (targets[i].active && targets[i].position > maxPos) {
+      maxPos = targets[i].position;
+    }
+  }
+
+  // Determine spawn position based on the furthest active target
+  int spawnPos = (maxPos < NUM_LEDS) ? NUM_LEDS : (maxPos + 1);
+
+  // Allocate the first available inactive target slot
   for (int i = 0; i < NUM_TARGETS; i++) {
     if (!targets[i].active) {
-      targets[i].position =
-          NUM_LEDS + 2; // Position outside rendering screen window limits
+      targets[i].position = spawnPos;
       targets[i].color = randomTargetColor();
       targets[i].active = true;
       break; // Allocate only one per pass invocation
