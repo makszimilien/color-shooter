@@ -678,8 +678,8 @@ void setNewGame() {
 
   health = 5;
   score = 0;
-  byte nukes = 1;
-  int lastNukeScore = 0;
+  nukes = 1;
+  lastNukeScore = 0;
   gameOver = false;
   speedDivider = 10;
   setTargetSpeed(speedDivider);
