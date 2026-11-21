@@ -21,7 +21,7 @@ Welcome to **Color Shooter**! An action-packed, fast-paced 1D arcade game runnin
 
 Everything you need to build your own handheld console is included right here in this repository!
 
-- 📑 **Schematic:** Check out the [`/KiCAD/Color-Shooter`](./KiCAD/Color-Shooter) directory for detailed wiring diagrams.
+- 📑 **Schematic:** Check out the [`/KiCAD/Color-Shooter`](./KiCAD/Color-Shooter) directory for detailed wiring diagrams. PDF is in the export folder.
 - 🧊 **3D CAD Model:** The physical enclosure is designed in OnShape. You can view, fork, or export the 3D-printable model here:  
   👉 **[OnShape Project Link](https://cad.onshape.com/documents/b28d28850c01f57831b2124e/w/2f103199f28e2ccf8db79831/e/c926d5b579c22c8955f4e370?renderMode=0&uiState=6ac3f2b0aaf30ec1b9145a6f)**
 - 📸 **Build Photos:** Browse the [`/docs/images`](./docs/images) directory for high-resolution reference photos of the wiring, hardware assembly, and finished build.

@@ -7,7 +7,7 @@
 	(title_block
 		(title "Color Shooter Schematic")
 		(date "2026-08-20")
-		(rev "0")
+		(rev "1.0")
 		(company "Tamas Nagy")
 	)
 	(lib_symbols
@@ -3492,6 +3492,16 @@
 		)
 		(uuid "f3dd0f21-0f1c-408b-8a76-f3ee619b100a")
 	)
+	(text "Audio Out"
+		(exclude_from_sim no)
+		(at 181.864 51.562 0)
+		(effects
+			(font
+				(size 3 3)
+			)
+		)
+		(uuid "207aed85-0b1e-4b5f-9723-42e43044c565")
+	)
 	(text "LED Stripe\n71 LEDs\n"
 		(exclude_from_sim no)
 		(at 271.526 110.236 0)
@@ -3502,6 +3512,46 @@
 			(justify right)
 		)
 		(uuid "3cd03269-a48e-4915-91ce-71befc48a5f4")
+	)
+	(text "MCU and Display\n"
+		(exclude_from_sim no)
+		(at 81.026 54.61 0)
+		(effects
+			(font
+				(size 3 3)
+			)
+		)
+		(uuid "3e2c32cf-967a-4915-8f27-3bb9d8255898")
+	)
+	(text "Button Inputs"
+		(exclude_from_sim no)
+		(at 85.852 131.064 0)
+		(effects
+			(font
+				(size 3 3)
+			)
+		)
+		(uuid "4e158859-7050-4d2d-89d0-f49c01cf21c5")
+	)
+	(text "Power Input\n"
+		(exclude_from_sim no)
+		(at 95.758 22.352 0)
+		(effects
+			(font
+				(size 3 3)
+			)
+		)
+		(uuid "b33e5d4b-2c94-491b-9e59-5b667ca05347")
+	)
+	(text "LED Control"
+		(exclude_from_sim no)
+		(at 205.486 97.536 0)
+		(effects
+			(font
+				(size 3 3)
+			)
+		)
+		(uuid "cbc98be7-05be-437f-b42d-aeb68fc03a35")
 	)
 	(junction
 		(at 129.54 175.26)
@@ -3871,7 +3921,7 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 154.94) (xy 40.64 154.94)
+			(xy 27.94 154.94) (xy 30.48 154.94)
 		)
 		(stroke
 			(width 0)
@@ -4111,7 +4161,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 154.94) (xy 129.54 154.94)
+			(xy 116.84 154.94) (xy 119.38 154.94)
 		)
 		(stroke
 			(width 0)
@@ -4201,6 +4251,16 @@
 	)
 	(wire
 		(pts
+			(xy 82.55 154.94) (xy 85.09 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "afae53c7-425d-4598-bc0f-99c521ee0d05")
+	)
+	(wire
+		(pts
 			(xy 49.53 175.26) (xy 40.64 175.26)
 		)
 		(stroke
@@ -4211,7 +4271,7 @@
 	)
 	(wire
 		(pts
-			(xy 82.55 154.94) (xy 85.09 154.94)
+			(xy 72.39 154.94) (xy 74.93 154.94)
 		)
 		(stroke
 			(width 0)
@@ -4371,6 +4431,16 @@
 	)
 	(wire
 		(pts
+			(xy 127 154.94) (xy 129.54 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d8b1bf53-3732-45d0-a94a-5e46efebb7c4")
+	)
+	(wire
+		(pts
 			(xy 179.07 128.27) (xy 181.61 128.27)
 		)
 		(stroke
@@ -4378,6 +4448,16 @@
 			(type default)
 		)
 		(uuid "e0918c37-4de4-45b3-aab0-a9b3202dc797")
+	)
+	(wire
+		(pts
+			(xy 38.1 154.94) (xy 40.64 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e57dd928-b9fb-4e19-8c93-2c9de399da17")
 	)
 	(wire
 		(pts
@@ -4519,7 +4599,7 @@
 	)
 	(global_label "PB-Blue"
 		(shape input)
-		(at 127 154.94 180)
+		(at 116.84 154.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4529,7 +4609,7 @@
 		)
 		(uuid "44172ee0-8222-4441-ba2e-4a957cfc7235")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 115.7296 154.94 0)
+			(at 105.5696 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4591,7 +4671,7 @@
 	)
 	(global_label "PB-Red"
 		(shape input)
-		(at 38.1 154.94 180)
+		(at 27.94 154.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4601,7 +4681,7 @@
 		)
 		(uuid "63c0c103-b795-4e14-9ad0-fbe802952ced")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 27.4948 154.94 0)
+			(at 17.3348 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4783,7 +4863,7 @@
 	)
 	(global_label "PB-Green"
 		(shape input)
-		(at 82.55 154.94 180)
+		(at 72.39 154.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4793,7 +4873,7 @@
 		)
 		(uuid "d75dd412-48e3-4a69-bd6d-d57b9f5915ca")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 70.07 154.94 0)
+			(at 59.91 154.94 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4982,7 +5062,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "27a1aaca-55bb-41ea-9112-56b70f23c091")
-		(property "Reference" "#PWR07"
+		(property "Reference" "#PWR019"
 			(at 207.01 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -5043,7 +5123,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR07")
+					(reference "#PWR019")
 					(unit 1)
 				)
 			)
@@ -5061,7 +5141,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "2847beef-4636-4146-a2a5-b74fdd52708a")
-		(property "Reference" "#PWR020"
+		(property "Reference" "#PWR08"
 			(at 101.6 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -5122,7 +5202,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR020")
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -5140,7 +5220,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "317e2656-5ebd-4e8a-b154-eec0bb049ab5")
-		(property "Reference" "#PWR012"
+		(property "Reference" "#PWR016"
 			(at 162.56 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -5201,7 +5281,87 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR012")
+					(reference "#PWR016")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 78.74 154.94 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "323384eb-3b32-4464-a39b-812780838aac")
+		(property "Reference" "R4"
+			(at 78.74 148.59 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 78.74 151.13 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 78.74 156.718 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 78.74 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9d5d868c-fd68-45a3-b50b-1905a94e78ab")
+		)
+		(pin "2"
+			(uuid "1c8490f1-8c01-4458-8cc4-fa0020dc0c29")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "R4")
 					(unit 1)
 				)
 			)
@@ -5219,7 +5379,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "34c60092-9ee1-4df2-8509-7e134d5348e1")
-		(property "Reference" "SW4"
+		(property "Reference" "SW2"
 			(at 97.79 160.0199 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5289,7 +5449,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "SW4")
+					(reference "SW2")
 					(unit 1)
 				)
 			)
@@ -5306,7 +5466,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "3f08c4e2-001e-48a4-a306-98068626a532")
-		(property "Reference" "U3"
+		(property "Reference" "U4"
 			(at 140.97 28.448 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5373,7 +5533,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "U3")
+					(reference "U4")
 					(unit 1)
 				)
 			)
@@ -5391,7 +5551,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "3f9b6f87-7133-4777-bb69-8cbee3144f58")
-		(property "Reference" "#PWR013"
+		(property "Reference" "#PWR06"
 			(at 85.09 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -5451,7 +5611,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR013")
+					(reference "#PWR06")
 					(unit 1)
 				)
 			)
@@ -5550,7 +5710,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "431bdee2-afb4-4324-94fa-d2748d8f2f9a")
-		(property "Reference" "#PWR03"
+		(property "Reference" "#PWR01"
 			(at 40.64 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -5610,7 +5770,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR03")
+					(reference "#PWR01")
 					(unit 1)
 				)
 			)
@@ -5709,7 +5869,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "47604775-906f-4439-b6ec-77ce5f309e83")
-		(property "Reference" "#PWR019"
+		(property "Reference" "#PWR09"
 			(at 91.44 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -5770,7 +5930,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR019")
+					(reference "#PWR09")
 					(unit 1)
 				)
 			)
@@ -5788,7 +5948,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "49ebdd7c-1487-47e8-90d6-19b0e66451ce")
-		(property "Reference" "SW3"
+		(property "Reference" "SW1"
 			(at 53.34 160.0199 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5858,7 +6018,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "SW3")
+					(reference "SW1")
 					(unit 1)
 				)
 			)
@@ -5876,7 +6036,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "4c28c4b1-9352-4967-aa22-86548fcbf797")
-		(property "Reference" "#PWR09"
+		(property "Reference" "#PWR018"
 			(at 187.96 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -5937,7 +6097,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR09")
+					(reference "#PWR018")
 					(unit 1)
 				)
 			)
@@ -5955,7 +6115,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "50d33716-b995-4237-bb4f-d64406957114")
-		(property "Reference" "#PWR014"
+		(property "Reference" "#PWR07"
 			(at 85.09 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6015,7 +6175,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR014")
+					(reference "#PWR07")
 					(unit 1)
 				)
 			)
@@ -6103,6 +6263,86 @@
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
 					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 123.19 154.94 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "545513b0-7e51-4790-9217-773ab4d8e8c6")
+		(property "Reference" "R7"
+			(at 123.19 148.59 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 123.19 151.13 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 123.19 156.718 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 123.19 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 123.19 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "56d7a17c-fed7-4c0b-a631-8275fc53fabe")
+		)
+		(pin "2"
+			(uuid "e83a936b-0c33-4058-ac11-4e947d4abe49")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "R7")
 					(unit 1)
 				)
 			)
@@ -6200,7 +6440,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "56fd2cef-7a0c-4802-b05a-a63dd4b70170")
-		(property "Reference" "#PWR05"
+		(property "Reference" "#PWR02"
 			(at 40.64 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -6260,7 +6500,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR05")
+					(reference "#PWR02")
 					(unit 1)
 				)
 			)
@@ -6365,7 +6605,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "5bde8a62-be61-4ab6-b881-67ae11141ea3")
-		(property "Reference" "#PWR06"
+		(property "Reference" "#PWR03"
 			(at 48.26 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -6426,7 +6666,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR06")
+					(reference "#PWR03")
 					(unit 1)
 				)
 			)
@@ -6444,7 +6684,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "63e62aa4-7864-4120-948c-6a6bd008a6df")
-		(property "Reference" "#PWR017"
+		(property "Reference" "#PWR015"
 			(at 157.48 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -6505,7 +6745,87 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR017")
+					(reference "#PWR015")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 34.29 154.94 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "65e62a21-5118-4160-b742-72458f0604f4")
+		(property "Reference" "R1"
+			(at 34.29 148.59 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 34.29 151.13 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 34.29 156.718 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 34.29 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 34.29 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "83a10227-88ab-4c83-ae26-5dfe58534210")
+		)
+		(pin "2"
+			(uuid "68536dd3-2318-45bd-bbcd-110c6d84eb25")
+		)
+		(instances
+			(project "Color-Shooter"
+				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
+					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -6523,7 +6843,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6b547344-20ec-4a52-ae54-a5db5ed8eb5d")
-		(property "Reference" "#PWR011"
+		(property "Reference" "#PWR05"
 			(at 78.74 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -6584,7 +6904,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR011")
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
@@ -6602,7 +6922,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "6ef5b174-e2cf-4b6a-9e38-c519a9e0f2ea")
-		(property "Reference" "#PWR018"
+		(property "Reference" "#PWR014"
 			(at 147.32 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -6663,7 +6983,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR018")
+					(reference "#PWR014")
 					(unit 1)
 				)
 			)
@@ -6680,7 +7000,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "7517398d-e179-4d61-bb27-cbe6ceef5a6e")
-		(property "Reference" "R1"
+		(property "Reference" "R10"
 			(at 162.306 72.39 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6744,7 +7064,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R1")
+					(reference "R10")
 					(unit 1)
 				)
 			)
@@ -6947,7 +7267,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "79bc3238-c701-418f-bd18-b4311fc712b3")
-		(property "Reference" "U5"
+		(property "Reference" "U6"
 			(at 181.61 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7029,7 +7349,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "U5")
+					(reference "U6")
 					(unit 1)
 				)
 			)
@@ -7128,7 +7448,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "8deae3a2-8f58-481c-92fb-9be14e14a46d")
-		(property "Reference" "U6"
+		(property "Reference" "U3"
 			(at 106.68 59.436 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7195,7 +7515,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "U6")
+					(reference "U3")
 					(unit 1)
 				)
 			)
@@ -7213,7 +7533,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "917664e0-cb7d-40b3-95a3-00e9fc98fb87")
-		(property "Reference" "#PWR010"
+		(property "Reference" "#PWR017"
 			(at 177.8 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -7274,7 +7594,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR010")
+					(reference "#PWR017")
 					(unit 1)
 				)
 			)
@@ -7292,7 +7612,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "947f568c-cc8c-4c1b-a343-af7b16372347")
-		(property "Reference" "R4"
+		(property "Reference" "R2"
 			(at 43.18 146.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7356,7 +7676,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R4")
+					(reference "R2")
 					(unit 1)
 				)
 			)
@@ -7533,7 +7853,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "9b044819-bbc7-447e-b52e-e74471ca101c")
-		(property "Reference" "#PWR08"
+		(property "Reference" "#PWR020"
 			(at 196.85 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -7594,7 +7914,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR08")
+					(reference "#PWR020")
 					(unit 1)
 				)
 			)
@@ -7699,7 +8019,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "b10483ac-d7ca-478d-87bb-9cfe5407adeb")
-		(property "Reference" "R7"
+		(property "Reference" "R8"
 			(at 132.08 146.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7763,7 +8083,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R7")
+					(reference "R8")
 					(unit 1)
 				)
 			)
@@ -7780,7 +8100,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b138f5ec-1599-48a7-a810-f6336f10304c")
-		(property "Reference" "U4"
+		(property "Reference" "U5"
 			(at 170.18 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7871,7 +8191,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "U4")
+					(reference "U5")
 					(unit 1)
 				)
 			)
@@ -7970,7 +8290,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "b37487b1-0b1b-4609-8fba-b28ffb5bb9b1")
-		(property "Reference" "#PWR01"
+		(property "Reference" "#PWR012"
 			(at 149.86 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -8031,7 +8351,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR01")
+					(reference "#PWR012")
 					(unit 1)
 				)
 			)
@@ -8130,7 +8450,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c4f092d1-7dae-4357-b2ea-656d27161c0b")
-		(property "Reference" "#PWR015"
+		(property "Reference" "#PWR010"
 			(at 129.54 147.32 0)
 			(hide yes)
 			(show_name no)
@@ -8190,7 +8510,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR015")
+					(reference "#PWR010")
 					(unit 1)
 				)
 			)
@@ -8286,7 +8606,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cf1b9516-cbcd-4fb4-b822-e88817891ca6")
-		(property "Reference" "SW1"
+		(property "Reference" "SW3"
 			(at 118.11 30.734 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8348,7 +8668,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "SW1")
+					(reference "SW3")
 					(unit 1)
 				)
 			)
@@ -8365,7 +8685,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "cf37f080-475a-43af-8872-05a2fbdefedc")
-		(property "Reference" "R8"
+		(property "Reference" "R9"
 			(at 127 160.274 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8429,7 +8749,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "R8")
+					(reference "R9")
 					(unit 1)
 				)
 			)
@@ -8447,7 +8767,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "d65c8114-ede8-4dca-a72b-a82618368601")
-		(property "Reference" "#PWR02"
+		(property "Reference" "#PWR013"
 			(at 160.02 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -8508,7 +8828,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR02")
+					(reference "#PWR013")
 					(unit 1)
 				)
 			)
@@ -8526,7 +8846,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f211daf6-526a-455f-b99c-c70c8ec8f926")
-		(property "Reference" "SW5"
+		(property "Reference" "SW4"
 			(at 142.24 160.0199 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8596,7 +8916,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "SW5")
+					(reference "SW4")
 					(unit 1)
 				)
 			)
@@ -8614,7 +8934,7 @@
 		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "f8b0bb99-99ad-41fb-a8fd-4286d82cae1f")
-		(property "Reference" "#PWR016"
+		(property "Reference" "#PWR011"
 			(at 129.54 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -8674,7 +8994,7 @@
 		(instances
 			(project "Color-Shooter"
 				(path "/3a3efb95-fc08-4860-8e7e-3cc3f57b47eb"
-					(reference "#PWR016")
+					(reference "#PWR011")
 					(unit 1)
 				)
 			)
