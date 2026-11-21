@@ -64,7 +64,7 @@ Here is everything you need to source to build the setup:
 | **Wires and Various Passive Components** (See Schematics) || |
 | **Filament of Choice** (~300g) || |
 | **Silicone Glue** (Clear) || |
-| **Heat Shrink Tube** (>18mm) || |
+| **Heat Shrink Tube** (Various Sizes) || |
 | **Dupont Connector** (Female, 4p) *(Optional)*|| |
 ---
 
